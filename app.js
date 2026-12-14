@@ -82,13 +82,87 @@
   /* materials whose back faces show as the cut ("poché") and whose cut height is per floor */
   var CUT = new T.Color(0x2a2c31);
   function pocheMat(o) {
-    var m = new T.MeshLambertMaterial(Object.assign({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }, o || {}));
+    var m = new T.MeshLambertMaterial(Object.assign({ vertexColors: true, side: T.DoubleSide, shadowSide: T.BackSide, transparent: true, opacity: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }, o || {}));
     m.onBeforeCompile = function (sh) {
       sh.uniforms.uCut = { value: CUT };
       sh.fragmentShader = 'uniform vec3 uCut;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (!gl_FrontFacing) gl_FragColor.rgb = uCut;');
     };
     return m;
   }
+
+  /* ghost fades without broken faces: while a mesh is part-transparent, a depth-only twin draws first,
+     so only the nearest surface is blended (no back faces or inner walls showing through in random order) */
+  var ghosts = [];
+  function ghost(mesh, extra) {
+    var m = mesh.material;
+    var pm = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, side: m.side, clippingPlanes: m.clippingPlanes,
+      polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits });
+    if (extra) extra(pm);
+    var pre = new T.Mesh(mesh.geometry, pm); pre.renderOrder = 1; pre.castShadow = pre.receiveShadow = false; pre.frustumCulled = mesh.frustumCulled; pre.visible = false;
+    mesh.renderOrder = 2; mesh.add(pre); ghosts.push({ m: mesh, pre: pre });
+    return pre;
+  }
+  function ghostTick() {
+    for (var i = 0; i < ghosts.length; i++) {
+      var gh = ghosts[i], op = gh.m.material.opacity, part = op > .004 && op < .996;
+      gh.pre.visible = part; gh.m.material.depthWrite = !part;
+    }
+  }
+
+  /* image-based light: a soft overcast sky with a warm horizon, prefiltered once (PMREM) */
+  var ENV = null;
+  function makeEnv() {
+    var es = new T.Scene();
+    var sky = new T.Mesh(new T.SphereGeometry(50, 48, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
+      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+      fragmentShader: 'varying vec3 vP; void main(){ float y = vP.y; vec3 top = vec3(.62,.70,.80), hor = vec3(1.0,.96,.90), gnd = vec3(.42,.40,.37);' +
+        ' vec3 c = y > 0. ? mix(hor, top, pow(y, .55)) : mix(hor, gnd, pow(-y, .35)); gl_FragColor = vec4(c, 1.); }' }));
+    es.add(sky);
+    // two soft key panels: the sun side and a cooler fill, for readable highlights on glass and metal
+    [[-30, 34, 30, 2.6, 0xfff2df], [36, 18, -26, 1.1, 0xdfe8f2]].forEach(function (k) {
+      var pm = new T.Mesh(new T.PlaneGeometry(22, 14), new T.MeshBasicMaterial({ color: new T.Color(k[4]).multiplyScalar(k[3]), side: T.DoubleSide }));
+      pm.position.set(k[0], k[1], k[2]); pm.lookAt(0, 0, 0); es.add(pm);
+    });
+    var pg = new T.PMREMGenerator(renderer); ENV = pg.fromScene(es, .035).texture; pg.dispose();
+  }
+
+  /* the hotel's skin: physically based, light brick drawn procedurally (courses, staggered joints, per-brick tone),
+     dark metal window frames; detail fades out before it gets small enough to shimmer */
+  var WALLC = [col('#ece6db'), col('#e2dbcd'), col('#d9d1c2')], FRAMEC = col('#3b3a36');
+  function skinMat(o) {
+    var m = new T.MeshStandardMaterial(Object.assign({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 1, roughness: .86, metalness: 0, envMap: ENV, envMapIntensity: .32, shadowSide: T.BackSide,
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }, o || {}));
+    m.onBeforeCompile = function (sh) {
+      sh.uniforms.uCut = { value: CUT };
+      sh.vertexShader = 'varying vec3 vLP;\nvarying vec3 vLN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLP = position; vLN = normal;');
+      var W0 = WALLC.map(function (c) { return 'vec3(' + c.map(function (v) { return v.toFixed(4); }).join(',') + ')'; });
+      sh.fragmentShader = 'uniform vec3 uCut;\nvarying vec3 vLP;\nvarying vec3 vLN;\nfloat hb(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n' + sh.fragmentShader
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' +
+          ' float isB = step(distance(vColor.rgb, ' + W0[0] + '), .012) + step(distance(vColor.rgb, ' + W0[1] + '), .012);\n' +
+          ' float isF = step(distance(vColor.rgb, vec3(' + FRAMEC.map(function (v) { return v.toFixed(4); }).join(',') + ')), .02);\n' +
+          ' if (isB < .5 && isF < .5) diffuseColor.rgb *= .62;\n if (isB > .5 && abs(vLN.y) > .5) diffuseColor.rgb *= vec3(.58, .54, .48);\n if (isB > .5 && abs(vLN.y) < .5) {\n' +
+          '  vec2 p = abs(vLN.x) > .5 ? vec2(vLP.z, vLP.y) : vec2(vLP.x, vLP.y);\n' +
+          '  float cH = .067, bW = .2, row = floor(p.y / cH), u = p.x / bW + mod(row, 2.) * .5, cid = floor(u);\n' +
+          '  vec2 f = vec2(fract(u) * bW, fract(p.y / cH) * cH); vec2 fw = fwidth(p); float aa = max(max(fw.x, fw.y), 1e-5);\n' +
+          '  float jt = min(min(f.x, bW - f.x), min(f.y, cH - f.y));\n' +
+          '  float mort = 1. - smoothstep(.0045 - aa * .7, .0045 + aa * .7, jt);\n' +
+          '  float det = 1. - smoothstep(.012, .034, aa);\n' +
+          '  float h = hb(vec2(cid, row)), h2 = hb(vec2(row, cid * 1.7));\n' +
+          '  diffuseColor.rgb *= vec3(.56, .49, .41);\n' +
+          '  vec3 bc = diffuseColor.rgb * (.94 + .09 * h) * vec3(1., .99 - .02 * h2, .975 - .03 * h2);\n' +
+          '  float soil = .035 * (1. - smoothstep(0., 1.4, p.y));\n' +
+          '  diffuseColor.rgb = mix(diffuseColor.rgb * (.975 - soil), mix(bc, diffuseColor.rgb * .8, mort), det) * (1. - soil * (1. - det));\n' +
+          ' }')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .38, isF);')
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(metalnessFactor, .55, isF);')
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directDiffuse *= uKey; reflectedLight.indirectDiffuse *= uFill;')
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (!gl_FrontFacing) gl_FragColor.rgb = uCut;');
+      sh.uniforms.uKey = SKINL.key; sh.uniforms.uFill = SKINL.fill;
+      sh.fragmentShader = 'uniform float uKey;\nuniform float uFill;\n' + sh.fragmentShader;
+    };
+    m.userData.tm = 1; return m;
+  }
+  var SKINL = { key: { value: 2.7 }, fill: { value: .62 } };
 
   /* ------------------------------------------------------------------ building facts (from the drawings) */
   var FL = [
@@ -118,15 +192,18 @@
   var ctxMat, ctxEdge, treeMat, trunkMat, roadMats = [], waterMat, parkMat, railMat, lidMat, pitMat, pit, lid;
 
   function init(canvas) {
-    renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: !/[?&]nolog/.test(location.search) });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.localClippingEnabled = true;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.outputEncoding = T.sRGBEncoding; W.R = renderer; W.scene = function () { return scene; };
+    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .74;
+    makeEnv();
+    W.dbg = (/[?&]dbg=([a-z,]+)/.exec(location.search) || [0, ''])[1];
     scene = new T.Scene(); scene.background = PAPER.clone(); scene.fog = new T.Fog(PAPER.clone(), 3000, 16000);
     cam = new T.PerspectiveCamera(30, 16 / 9, 0.3, 40000);
     hemi = new T.HemisphereLight(0xffffff, 0xd9d4ca, 0.95); scene.add(hemi);
-    sun = new T.DirectionalLight(0xfff4e6, 0.55); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    sun = new T.DirectionalLight(0xfff4e6, 0.55); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
     var sc = sun.shadow.camera; sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70; sc.near = 1; sc.far = 400; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
     sun.position.set(7 - 60, 140, -7 + 90); sun.target.position.set(7, 0, -7); scene.add(sun); scene.add(sun.target);
     [gMap, gCtx, gSite, gFrame, gBld, gOver].forEach(function (g) { scene.add(g); });
@@ -143,8 +220,9 @@
   function riseMat(base, fade) {
     base.onBeforeCompile = function (sh) {
       sh.uniforms.uRise = W.uRise; sh.uniforms.uFd = W.uFd;
-      sh.vertexShader = 'attribute float aD;\nuniform float uRise;\nuniform float uFd;\nvarying float vFade;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\n float kk = clamp((uRise * 2650.0 - aD) / 140.0, 0.0, 1.0); kk = kk * kk * (3.0 - 2.0 * kk); transformed.y *= max(kk, 0.002);\n vFade = 1.0 - smoothstep(uFd, uFd * 2.4, length((modelViewMatrix * vec4(transformed, 1.0)).xyz));');
+      sh.vertexShader = 'attribute float aD;\nuniform float uRise;\nuniform float uFd;\nvarying float vFade;\nvarying float vKk;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n float kk = clamp((uRise * 2650.0 - aD) / 140.0, 0.0, 1.0); kk = kk * kk * (3.0 - 2.0 * kk); vKk = kk; transformed.y *= max(kk, 0.002);\n vFade = 1.0 - smoothstep(uFd, uFd * 2.4, length((modelViewMatrix * vec4(transformed, 1.0)).xyz));');
+      sh.fragmentShader = 'varying float vKk;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vKk < .03) discard;');
       if (fade) sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader.replace('#include <output_fragment>', '#include <output_fragment>\n gl_FragColor.a *= vFade;');
       if (base.userData.facade) {
         sh.vertexShader = sh.vertexShader.replace('varying float vFade;', 'varying float vFade;\nvarying float vY;\nvarying float vWall;\nvarying float vDist;').replace('#include <project_vertex>', '#include <project_vertex>\n vY = transformed.y; vWall = 1.0 - step(.5, abs(normal.y)); vDist = -mvPosition.z;');
@@ -261,7 +339,7 @@
     G2.forEach(function (gg, k) {
       var bg = new T.BufferGeometry();
       bg.setAttribute('position', new T.Float32BufferAttribute(gg.P, 3)); bg.setAttribute('normal', new T.Float32BufferAttribute(gg.N, 3)); bg.setAttribute('aD', new T.Float32BufferAttribute(gg.AD, 1)); bg.setAttribute('color', new T.Float32BufferAttribute(gg.C, 3));
-      var bm = new T.Mesh(bg, ctxMat); bm.castShadow = k === 0; bm.receiveShadow = true; bm.frustumCulled = false; gCtx.add(bm);
+      var bm = new T.Mesh(bg, ctxMat); bm.castShadow = k === 0; bm.receiveShadow = true; bm.frustumCulled = false; gCtx.add(bm); ghost(bm, function (pm) { riseMat(pm); });
     });
     var eg = new T.BufferGeometry(); eg.setAttribute('position', new T.Float32BufferAttribute(E, 3)); eg.setAttribute('aD', new T.Float32BufferAttribute(ED, 1));
     ctxEdge = riseMat(new T.LineBasicMaterial({ color: INK, transparent: true, opacity: .28, depthWrite: false, clippingPlanes: CX }), true);
@@ -408,16 +486,16 @@
       var g = new T.Group(); g.position.y = f.y;
       var plane = new T.Plane(new V3(0, -1, 0), 99);
       var clip = [plane, CLIP_TOP, CLIP_X];
-      var mat = pocheMat({ clippingPlanes: clip }), smat = pocheMat({ clippingPlanes: clip });
+      var mat = pocheMat({ clippingPlanes: clip }), smat = skinMat({ clippingPlanes: clip });
       var emat = new T.LineBasicMaterial({ color: INK, transparent: true, opacity: .42, clippingPlanes: clip, depthWrite: false });
       var esmat = new T.LineBasicMaterial({ color: INK, transparent: true, opacity: .4, clippingPlanes: clip, depthWrite: false });
-      var gmat = new T.MeshLambertMaterial({ color: 0x9fb6bd, transparent: true, opacity: .5, emissive: 0xffb866, emissiveIntensity: 0, side: T.DoubleSide, clippingPlanes: clip, depthWrite: false });
+      var gmat = new T.MeshStandardMaterial({ userData: { tm: 1 }, color: 0x26333a, roughness: .04, metalness: .2, envMap: ENV, envMapIntensity: 1.9, transparent: true, opacity: .78, emissive: 0xff9a3c, emissiveIntensity: 0, side: T.DoubleSide, clippingPlanes: clip, depthWrite: false });
       var water = new T.MeshLambertMaterial({ color: 0x7fc0ca, transparent: true, opacity: .92, emissive: 0x2f8fa0, emissiveIntensity: .18, clippingPlanes: clip });
-      var lightM = new T.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0, clippingPlanes: clip });
+      var lightM = new T.MeshBasicMaterial({ color: 0xffc27e, transparent: true, opacity: 0, clippingPlanes: clip });
       var parts = window.Building.floor(f, i);          // { inner: MB, skin: MB, glass: MB, water: MB, light: MB }
-      var inner = parts.inner.mesh(mat); inner.add(parts.inner.lines(emat)); g.add(inner);
-      var skin = parts.skin.mesh(smat); skin.add(parts.skin.lines(esmat)); g.add(skin);
-      var glass = parts.glass.mesh(gmat); glass.castShadow = false; skin.add(glass);
+      var inner = parts.inner.mesh(mat); var il = parts.inner.lines(emat); il.renderOrder = 3; inner.add(il); g.add(inner); ghost(inner);
+      var skin = parts.skin.mesh(smat); var sl = parts.skin.lines(esmat); sl.renderOrder = 3; skin.add(sl); g.add(skin); ghost(skin);
+      var glass = parts.glass.mesh(gmat); glass.castShadow = false; glass.renderOrder = 4; skin.add(glass);
       var wt = parts.water.mesh(water); wt.castShadow = false; inner.add(wt);
       var lt = parts.light.mesh(lightM); lt.castShadow = false; lt.receiveShadow = false; inner.add(lt);
       gBld.add(g);
@@ -425,8 +503,8 @@
     });
     // roof
     var rb = window.Building.roof();
-    var rmat = pocheMat({ clippingPlanes: [CLIP_TOP, CLIP_X] }), rg = new T.Group(); rg.position.y = ROOF;
-    var rm = rb.mesh(rmat); rm.add(rb.lines(new T.LineBasicMaterial({ color: INK, transparent: true, opacity: .4, clippingPlanes: [CLIP_TOP, CLIP_X] }))); rg.add(rm);
+    var rmat = skinMat({ clippingPlanes: [CLIP_TOP, CLIP_X] }), rg = new T.Group(); rg.position.y = ROOF;
+    var rm = rb.mesh(rmat); ghost(rm); rm.add(rb.lines(new T.LineBasicMaterial({ color: INK, transparent: true, opacity: .4, clippingPlanes: [CLIP_TOP, CLIP_X] }))); rg.add(rm);
     gBld.add(rg); W.roofG = rg; W.roofMat = rmat;
     // the blade sign
     W.sign = window.Building.sign(); rg.parent.add(W.sign);
@@ -436,7 +514,7 @@
     var sm = sr.m.mesh(smt); sm.add(sr.m.lines(new T.LineBasicMaterial({ color: INK, transparent: true, opacity: .45, depthWrite: false }))); sg.add(sm);
     var sgl = sr.gl.mesh(new T.MeshLambertMaterial({ color: 0x9fb6bd, transparent: true, opacity: .45, side: T.DoubleSide, depthWrite: false })); sgl.castShadow = false; sg.add(sgl);
     var slt = sr.lt.mesh(new T.MeshBasicMaterial({ color: 0xffd9a0, transparent: true })); slt.castShadow = false; sg.add(slt);
-    gBld.add(sg); W.show = { g: sg, m: smt, others: [sm.children[0].material, sgl.material, slt.material] };
+    gBld.add(sg); W.show = { g: sg, m: smt, others: [sm.children[0].material, sgl.material, slt.material] }; ghost(sm);
   }
 
   /* ------------------------------------------------------------------ overlays: path, devices */
@@ -472,12 +550,12 @@
     if (d.c) e.style.setProperty('--c', d.c);
     host.appendChild(e);
     var L = { el: e, d: d, v: new V3(d.p[0], d.p[1], d.plan === false ? d.p[2] : -d.p[2]), a: -1, w: (d.w || (d.t.replace(/<[^>]+>/g, '').length * 17 + 40)) };
-    labels.push(L); return L;
+    labels.push(L); labels.dirty = true; return L;
   };
   var pv = new V3(), placed = []; W._labels = labels;
   function tickLabels() {
     var D = window.DECK, k = D.scale || 1, np = 0, ww = window.innerWidth, wh = window.innerHeight, clear = D.clear || null, px = Math.max(0, (ww / k - 1920) / 2), py = Math.max(0, (wh / k - 1080) / 2);
-    labels.sort(function (a, b) { return (a.d.pri || 50) - (b.d.pri || 50); });
+    if (labels.dirty !== false) { labels.sort(function (a, b) { return (a.d.pri || 50) - (b.d.pri || 50); }); labels.dirty = false; }
     for (var i = 0; i < labels.length; i++) {
       var L = labels[i], d = L.d, a = d.key ? cl(S[d.key] * 1.25) : 1;
       if (d.only && d.only !== D.curId) a = 0;
@@ -529,7 +607,8 @@
     sun.intensity = (.55 + .25 * S.sun) * (1 - nt * .85);
     W.street.intensity = nt * 1.5; W.street2.intensity = nt * 1.1;
     W.groundMat.color.setHex(0xece9e2).lerp(tmpC.setHex(0x1b1f28), nt); lidMat.color.copy(W.groundMat.color);
-    sun.shadow.camera.left = -70; // fixed
+    var sb = r < 170 ? 34 : 70; if (sb !== W.sb) { W.sb = sb; var scm = sun.shadow.camera; scm.left = scm.bottom = -sb; scm.right = scm.top = sb; scm.updateProjectionMatrix(); }
+    SKINL.key.value = 2.7 - 1.6 * nt; SKINL.fill.value = .62 + .5 * nt;
     // map
     var near = 1 - ss(1500, 4200, r);
     roadMats.forEach(function (o) {
@@ -540,7 +619,7 @@
     railMat.opacity = S.rail; waterMat.color.setHex(0xffffff).lerp(tmpC.setHex(0x1d2636), nt);
     W.uRise.value = S.rise;
     if (coreHatchMat) { coreHatchMat.opacity = S.b1s * .92; coreHatch.visible = S.b1s > .01; }
-    ctxMat.opacity = S.ctx; ctxMat.color.setHex(0xffffff).lerp(tmpC.setHex(0x3a404d), nt); ctxMat.depthWrite = S.ctx > .95;
+    ctxMat.opacity = S.ctx; ctxMat.color.setHex(0xffffff).lerp(tmpC.setHex(0x3a404d), nt); 
     if (treeMat) { treeMat.opacity = trunkMat.opacity = S.ctx * (1 - S.xsec); treeMat.visible = trunkMat.visible = S.xsec < .98; treeMat.depthWrite = S.ctx > .95; treeMat.color.setHex(0x9fb08a).lerp(tmpC.setHex(0x2c3a33), nt); trunkMat.color.setHex(0x8a7f70).lerp(tmpC.setHex(0x22252c), nt); }
     ctxEdge.opacity = S.ctx * (.28 - .1 * ss(2500, 6000, r)) * (1 - nt * .3); ctxEdge.color.setHex(INK).lerp(tmpC.setHex(0x8b93a6), nt);
     gCtx.visible = S.ctx > .01;
@@ -555,7 +634,7 @@
     // frame
     var nF = storeys.length;
     storeys.forEach(function (st, i) {
-      var k = cl(S.frame * nF - i); st.g.visible = k > .001 && S.skin < 1; st.g.scale.y = Math.max(.001, k); st.m.material.opacity = 1;
+      var k = cl(S.frame * nF - i); st.g.visible = k > .02 && S.skin < 1; st.g.scale.y = Math.max(.001, k); st.m.material.opacity = 1;
       if (st.f.base) st.g.visible = st.g.visible && S.dig > .5;
     });
     // building floors
@@ -570,20 +649,20 @@
       var under = FL[i].base;
       var vis = (under ? (S.dig > .5 || S.explode > .02 || S.inside > .5) : true) && fa > .01 && built > 0;
       o.g.visible = vis;
-      o.skin.visible = built > .001 && S.skin > .001;
+      o.skin.visible = built > .02 && S.skin > .001;
       o.skin.scale.y = Math.max(.001, built);
       o.inner.visible = inside > .01 || built < 1 || S.xsec > .01 || S.fcut < 50 || S.cut < 30;
-      var ghost = fa;
-      o.mat.opacity = ghost; o.mat.depthWrite = ghost > .95; o.smat.opacity = ghost * (1 - S.inside * .0); o.smat.depthWrite = ghost > .95;
-      o.emat.opacity = .42 * ghost; o.esmat.opacity = .38 * ghost * (1 - nt * .3);
-      o.gmat.opacity = (.45 + nt * .35) * ghost; o.gmat.emissiveIntensity = nt * .95 + S.glow * .6;
-      o.lmat.opacity = (nt * .9 + S.glow) * ghost;
-      o.wmat.opacity = .92 * ghost;
+      var gfa = fa;
+      o.mat.opacity = gfa; o.smat.opacity = gfa; o.smat.envMapIntensity = .32 * (1 - .92 * nt); o.gmat.envMapIntensity = 1.9 * (1 - .75 * nt);
+      o.emat.opacity = .42 * gfa; o.esmat.opacity = .38 * gfa * (1 - nt * .3);
+      o.gmat.opacity = (.78 + nt * .12) * gfa; o.gmat.emissiveIntensity = (nt * .95 + S.glow * .6) * 1.25;
+      o.lmat.opacity = (nt * .9 + S.glow) * gfa;
+      o.wmat.opacity = .92 * gfa;
     });
-    var sh = W.show; sh.g.visible = S.show > .01; sh.m.opacity = S.show; sh.m.depthWrite = S.show > .95; sh.others[0].opacity = .45 * S.show; sh.others[1].opacity = .45 * S.show; sh.others[2].opacity = S.show;
+    var sh = W.show; sh.g.visible = S.show > .01; sh.m.opacity = S.show; sh.others[0].opacity = .45 * S.show; sh.others[1].opacity = .45 * S.show; sh.others[2].opacity = S.show;
     sh.g.position.y = window.Building.SHOW_Y + (1 - S.show) * 6;
     W.roofG.position.y = ROOF + exOff(FL.length - 1) + S.explode * 2; W.roofG.visible = S.roof > .01 && S.skin > .98;
-    W.roofMat.opacity = S.roof * S.f6; W.roofMat.depthWrite = S.roof > .95;
+    W.roofMat.opacity = S.roof * S.f6; W.roofMat.envMapIntensity = .32 * (1 - .92 * nt);
     if (W.sign) { W.sign.visible = S.skin > .9 && S.explode < .05 && S.xsec < .5 && S.fcut > 50 && S.f6 > .9 && S.f2 > .9; W.sign.material && (W.sign.material.emissiveIntensity = nt); }
     // overlays
     if (path1) {
@@ -594,7 +673,9 @@
       devMat.opacity = S.dev; devPts.forEach(function (p) { var lv = p.userData.lv; p.visible = S.dev > .01 && S['f' + lv] > .5; p.position.y = exOff(lv); });
     }
     // sun follows the target so shadows stay crisp near the building
-    sun.target.position.set(7, 0, -7); sun.position.set(7 - 70, 150, -7 + 95);
+    sun.target.position.set(7, 0, -7); var sk = W.sunK || [62, 78, 118]; sun.position.set(7 + sk[0], sk[1], -7 + sk[2]);
+    ghostTick();
+    if (W.dbg) { if (W.dbg.indexOf('nosh') >= 0) sun.castShadow = false; if (W.dbg.indexOf('noenv') >= 0) floors.forEach(function (o) { o.smat.envMapIntensity = 0; }); if (W.dbg.indexOf('nohemi') >= 0) hemi.intensity = .1; }
   }
 
   function hud() {
@@ -620,6 +701,8 @@
     host = labelHost; init(canvas);
     var M = window.MAPDATA; W.north = M.meta.north;
     buildMap(M); buildEarth(); buildSite(); buildFrame(); buildBuilding(); buildOverlays();
+    // filmic tone mapping only on the realistic hotel materials; the map, model city and diagrams keep their flat colours
+    scene.traverse(function (o) { var ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach(function (m) { if (!(m.userData && m.userData.tm)) m.toneMapped = false; }); });
     window.Building.labels(W);
     // map labels: stations, roads, the river, districts
     var LC = { '언주역': '#BDB092', '신논현역': '#BDB092', '강남역': '#00A84D', '역삼역': '#00A84D', '선릉역': '#00A84D', '선정릉역': '#BDB092', '논현역': '#747F00', '학동역': '#747F00', '강남구청역': '#747F00', '신사역': '#EF7C1C', '교대역': '#00A84D', '고속터미널역': '#EF7C1C', '양재역': '#EF7C1C', '압구정역': '#EF7C1C', '삼성역': '#00A84D', '사평역': '#BDB092', '반포역': '#747F00', '서초역': '#00A84D' };
@@ -1278,7 +1361,7 @@
     var crossAct = prev >= 0 && SC[prev].act !== act && !o.instant;
     var swap = function () {
       // DOM
-      if (curEl) { var old = curEl; gsap.to(old, { opacity: 0, duration: o.instant || crossAct ? 0 : .35, onComplete: function () { old.remove(); } }); }
+      if (curEl) { var old = curEl; gsap.killTweensOf(old); gsap.to(old, { opacity: 0, duration: o.instant ? 0 : crossAct ? .5 : .35, ease: 'power1.out', onComplete: function () { old.remove(); } }); }
       var el = document.createElement('section'); el.className = 'sc ' + (s.cls || ''); el.setAttribute('aria-label', s.menu);
       el.innerHTML = typeof s.html === 'function' ? s.html() : (s.html || '');
       sceneHost.appendChild(el); curEl = el;
@@ -1293,7 +1376,8 @@
     // world
     var w = s.w || {};
     window.World.go(w, { instant: !!o.instant, dur: s.dur || (prev >= 0 && Math.abs(prev - i) > 1 ? 2.8 : 2.4) });
-    if (crossAct) cut(swap); else swap();
+    // one continuous shot: no curtain between chapters, the old page dissolves while the camera keeps flying
+    swap();
     // HUD
     ACTS.forEach(function (a, k) { a.btn.classList.toggle('on', a.key === act); });
     $('#cnt-i').textContent = i + 1; $('#bar-i').style.width = ((i + 1) / SC.length * 100) + '%';
