@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%2316181d%22/%3E%3Crect x=%229%22 y=%227%22 width=%2214%22 height=%2218%22 fill=%22%23c9452c%22/%3E%3C/svg%3E">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HOTEL AT YEOKSAM — 역삼동 604-10 신축 운영 제안</title>
@@ -14,7 +15,7 @@
   --paper: #f2f0eb; --paper2: #e9e6df; --card: #ffffff;
   --ink: #16181d; --ink2: rgba(22, 24, 29, .72); --ink3: rgba(22, 24, 29, .5); --line: rgba(22, 24, 29, .12); --line2: rgba(22, 24, 29, .26);
   --brick: #c9452c; --brick2: #9f3320; --brick-a: rgba(201, 69, 44, .12);
-  --women: #d9897a; --women-a: #f1d3cb; --men: #5f8fa0; --men-a: #cfe0e5; --room: #b99a62; --room-a: #ecdfc3; --bath: #5fa9b4;
+  --women: #d9897a; --women-a: #e9b9ab; --men: #5f8fa0; --men-a: #b3d0d9; --room: #b99a62; --room-a: #e8d3a8; --bath: #5fa9b4;
   --olive: #6e7a3c; --green: #2f4a3c; --burg: #6e2430; --steel: #9aa0a6; --wood: #b88b5e;
   --f: "PR", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --s: 1;
@@ -54,7 +55,7 @@ b, strong { font-weight: 700; }
 .brand b { color: var(--brick); font-weight: 700; }
 #acts { flex: 1; display: flex; justify-content: center; gap: 4px; }
 #acts button { font-size: 17px; font-weight: 500; padding: 8px 16px; border-radius: 99px; color: var(--ink3); display: flex; gap: 8px; align-items: baseline; transition: color .25s, background .25s; white-space: nowrap; }
-#acts button i { font-style: normal; font-size: 13px; letter-spacing: .06em; opacity: .75; }
+#acts button i { font-style: normal; font-size: 14px; letter-spacing: .06em; opacity: .75; }
 #acts button:hover { color: var(--ink); }
 #acts button.on { color: #fff; background: var(--ink); }
 #deck.dark #acts button { color: rgba(242, 239, 232, .55); }
@@ -78,9 +79,9 @@ b, strong { font-weight: 700; }
 #frame { position: absolute; inset: 0; z-index: 6; pointer-events: none; transition: opacity .6s; }
 #deck:not(.live) #frame { opacity: 0; }
 #frame .fr-v { position: absolute; left: 34px; top: 104px; bottom: 96px; width: 1px; background: var(--line2); }
-#frame .fr-lab { position: absolute; left: 10px; top: 132px; writing-mode: vertical-rl; font-size: 12px; letter-spacing: .34em; color: var(--ink3); white-space: nowrap; }
+#frame .fr-lab { position: absolute; left: 10px; top: 132px; writing-mode: vertical-rl; font-size: 14px; letter-spacing: .34em; color: var(--ink3); white-space: nowrap; }
 #frame .fr-geo { position: absolute; left: 56px; bottom: 26px; font-size: 15px; letter-spacing: .14em; color: rgba(22, 24, 29, .62); white-space: nowrap; }
-#frame .fr-sc { position: absolute; left: 520px; bottom: 30px; display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .1em; color: var(--ink3); transition: opacity .4s; }
+#frame .fr-sc { position: absolute; left: 520px; bottom: 30px; display: flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: .1em; color: var(--ink3); transition: opacity .4s; }
 #frame .fr-sc i { display: block; height: 7px; border: 1.5px solid var(--ink2); border-top: 0; }
 #compass { position: absolute; right: 52px; top: 108px; width: 64px; height: 64px; transition: opacity .5s; }
 #compass svg { width: 64px; height: 64px; overflow: visible; }
@@ -97,7 +98,7 @@ b, strong { font-weight: 700; }
 .tl.st small { font-size: 14px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
 .tl.lm i { width: 2px; height: 18px; left: -1px; top: -18px; border-radius: 0; background: rgba(22, 24, 29, .55); }
 .tl.lm span { left: 0; top: -44px; transform: translateX(-50%); font-size: 15px; font-weight: 700; color: rgba(22, 24, 29, .78); letter-spacing: .02em; background: rgba(255, 255, 255, .82); padding: 2px 9px 3px; border-radius: 3px; border: 1px solid rgba(22, 24, 29, .12); text-shadow: none; }
-.tl.lm small { font-size: 12px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
+.tl.lm small { font-size: 14px; font-weight: 500; color: var(--ink3); margin-left: 6px; }
 .tl.lm.park i { width: 9px; height: 9px; left: -4.5px; top: -4.5px; border-radius: 2px; background: #7d9a6a; transform: rotate(45deg); }
 .tl.lm.park span { top: -12px; left: 12px; transform: none; background: none; border: 0; color: #4f6b42; text-shadow: 0 0 6px var(--paper), 0 0 12px var(--paper); }
 #deck.dark .tl.lm span { background: rgba(14, 17, 24, .7); border-color: rgba(242, 239, 232, .2); }
@@ -125,7 +126,7 @@ b, strong { font-weight: 700; }
 .tl.water i { display: none; }
 #deck.dark .tl span { text-shadow: 0 0 6px #10131a, 0 0 12px #10131a; color: #f2efe8; }
 #deck.dark .tl.tag span, #deck.dark .tl.dim span { text-shadow: none; color: var(--ink); }
-.osm { position: absolute; right: 84px; bottom: 64px; font-size: 12px; letter-spacing: .06em; color: var(--ink3); transition: opacity .5s; z-index: 4; }
+.osm { position: absolute; right: 84px; bottom: 64px; font-size: 14px; letter-spacing: .06em; color: var(--ink3); transition: opacity .5s; z-index: 4; }
 
 /* ---------- scene layer ---------- */
 #scene { position: absolute; inset: 0; z-index: 5; }
@@ -355,7 +356,7 @@ table.acc td { padding: 9px 8px; }
 .stk-b { width: 100%; display: flex; flex-direction: column; border-radius: 8px 8px 0 0; overflow: hidden; transform-origin: 50% 100%; }
 .stk-b i { display: block; width: 100%; }
 .stk-b i.m { background: var(--ink); }
-.stk.hot .stk-b i.m { background: var(--brick); }
+.stk.hot .stk-b { box-shadow: 0 0 0 3px var(--brick); }
 .stk-l { font-size: 21px; font-weight: 700; }
 .ibar { display: inline-block; height: 16px; background: var(--ink); border-radius: 0 4px 4px 0; vertical-align: middle; max-width: 280px; }
 .ibar.b { background: var(--bath); }
@@ -470,6 +471,6 @@ body.shot *, body.shot *::before { transition: none !important; }
 </div></div>
 <script src="lib.js"></script>
 <script src="world_map.js"></script>
-<script src="app.js?v=1797230785"></script>
+<script src="app.js?v=1797233244"></script>
 </body>
 </html>

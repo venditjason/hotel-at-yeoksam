@@ -145,13 +145,15 @@
           '  float cH = .067, bW = .2, row = floor(p.y / cH), u = p.x / bW + mod(row, 2.) * .5, cid = floor(u);\n' +
           '  vec2 f = vec2(fract(u) * bW, fract(p.y / cH) * cH); vec2 fw = fwidth(p); float aa = max(max(fw.x, fw.y), 1e-5);\n' +
           '  float jt = min(min(f.x, bW - f.x), min(f.y, cH - f.y));\n' +
-          '  float mort = 1. - smoothstep(.0045 - aa * .7, .0045 + aa * .7, jt);\n' +
-          '  float det = 1. - smoothstep(.012, .034, aa);\n' +
+          '  float jy = min(f.y, cH - f.y), jx = min(f.x, bW - f.x);\n' +
+          '  float mh = 1. - smoothstep(.0045 - fw.y * .75, .0045 + fw.y * .75, jy), mv = 1. - smoothstep(.0045 - fw.x * .75, .0045 + fw.x * .75, jx);\n' +
+          '  float dv = 1. - smoothstep(.01, .026, aa), dh = 1. - smoothstep(.022, .05, fw.y);\n' +
+          '  float mort = max(mh * dh, mv * dv) ; float det = max(dh, .0);\n' +
           '  float h = hb(vec2(cid, row)), h2 = hb(vec2(row, cid * 1.7));\n' +
           '  diffuseColor.rgb *= vec3(.56, .49, .41);\n' +
-          '  vec3 bc = diffuseColor.rgb * (.94 + .09 * h) * vec3(1., .99 - .02 * h2, .975 - .03 * h2);\n' +
+          '  float hr = hb(vec2(row, 3.1)); vec3 bc = diffuseColor.rgb * mix(.97 + .04 * hr, .94 + .09 * h, dv) * vec3(1., .99 - .02 * h2 * dv, .975 - .03 * h2 * dv);\n' +
           '  float soil = .035 * (1. - smoothstep(0., 1.4, p.y));\n' +
-          '  diffuseColor.rgb = mix(diffuseColor.rgb * (.975 - soil), mix(bc, diffuseColor.rgb * .8, mort), det) * (1. - soil * (1. - det));\n' +
+          '  diffuseColor.rgb = mix(diffuseColor.rgb * (.975 - soil), mix(bc, diffuseColor.rgb * .78, mort), det) * (1. - soil * (1. - det));\n' +
           ' }')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .38, isF);')
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(metalnessFactor, .55, isF);')
@@ -176,11 +178,11 @@
   ];
   var ROOF = 16.5, BW = 14.2, LOT = [-2.08, -3.0, 16.28, 18.6];
   W.FL = FL; W.ROOF = ROOF;
-  function exOff(i) { return S.explode * (11.5 + i * 4.4); }
+  function exOff(i) { return S.explode * (9 + i * 3.4); }
   W.floorY = function (i) { return FL[i].y + exOff(i); };
 
   var Z = {  // zone colours
-    w: '#ecc5b9', wd: '#f4ddd5', m: '#bdd3da', md: '#d8e6ea', r: '#ead9b7', cafe: '#efdcbb', circ: '#f4f2ee', core: '#bdbab3',
+    w: '#e3a999', wd: '#efcfc5', m: '#9fc2ce', md: '#c9dde3', r: '#e4c999', cafe: '#d8d1c4', circ: '#f4f2ee', core: '#bdbab3',
     park: '#d9d7d1', plant: '#c9c7c0', pool: '#86c3cc', wood: '#b98d5f', green: '#33503f', white: '#fbfaf7', linen: '#ffffff',
     steel: '#a7abaf', dark: '#3a3936', burg: '#6e2430', olive: '#7a8442', sand: '#ddd3c2', stone: '#cfcac0', glassC: '#a9bfc5'
   };
@@ -313,7 +315,7 @@
     });
     var rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rp, 3)); rg.setAttribute('color', new T.Float32BufferAttribute(rc, 3));
     railMat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, opacity: 0, clippingPlanes: CX });
-    var rm = new T.Mesh(rg, railMat); rm.renderOrder = -4; gMap.add(rm);
+    var rm = new T.Mesh(rg, railMat); rm.renderOrder = 6;   // lines read over the blocks, as on a transit map gMap.add(rm);
 
     // context buildings: walls + roofs, rising in a wave from the site
     var G2 = [{ P: [], N: [], AD: [], C: [] }, { P: [], N: [], AD: [], C: [] }], E = [], ED = [], LMC = [.66, .72, .8], PLC = [1, 1, 1];
@@ -490,6 +492,11 @@
       var emat = new T.LineBasicMaterial({ color: INK, transparent: true, opacity: .42, clippingPlanes: clip, depthWrite: false });
       var esmat = new T.LineBasicMaterial({ color: INK, transparent: true, opacity: .4, clippingPlanes: clip, depthWrite: false });
       var gmat = new T.MeshStandardMaterial({ userData: { tm: 1 }, color: 0x26333a, roughness: .04, metalness: .2, envMap: ENV, envMapIntensity: 1.9, transparent: true, opacity: .78, emissive: 0xff9a3c, emissiveIntensity: 0, side: T.DoubleSide, clippingPlanes: clip, depthWrite: false });
+      gmat.onBeforeCompile = function (sh) {   // lived-in night: each window has its own level and warmth, a few rooms dark
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n#ifndef USE_COLOR\nattribute vec3 color;\n#endif\nvarying vec3 vWc; varying float vWy;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWc = color; vWy = (modelMatrix * vec4(transformed, 1.0)).y;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWc; varying float vWy;')
+          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float lv = abs(vWc.b - .502) < .02 ? vWc.r : .85; vec3 tint = mix(vec3(1., .55, .22), vec3(1., .74, .46), abs(vWc.b - .502) < .02 ? vWc.g : .5); float yy = fract((vWy + 20.) / 3.3); float fall = .78 + .3 * smoothstep(.2, .85, yy); totalEmissiveRadiance = vec3(totalEmissiveRadiance.r) * tint * lv * fall; }');
+      };
       var water = new T.MeshLambertMaterial({ color: 0x7fc0ca, transparent: true, opacity: .92, emissive: 0x2f8fa0, emissiveIntensity: .18, clippingPlanes: clip });
       var lightM = new T.MeshBasicMaterial({ color: 0xffc27e, transparent: true, opacity: 0, clippingPlanes: clip });
       var parts = window.Building.floor(f, i);          // { inner: MB, skin: MB, glass: MB, water: MB, light: MB }
@@ -569,7 +576,7 @@
         if (pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) a = 0;
         else {
           var x = ((pv.x * .5 + .5) * ww - ww / 2) / k + 960, y = ((-pv.y * .5 + .5) * wh - wh / 2) / k + 540;
-          var cen = /road|dim|tag|far|water/.test(d.cls || ''), lmT = d.cls === 'lm', x0 = cen || lmT ? x - L.w / 2 : x - 10, x1 = x0 + L.w, y0 = lmT ? y - 64 : y - 18, y1 = lmT ? y - 24 : y + 18, hit = y0 < 96 - py || y > 1000 + py || x0 < 30 - px || x1 > 1890 + px;
+          var cen = /road|dim|tag|far|water/.test(d.cls || ''), lmT = d.cls === 'lm', x0 = cen || lmT ? x - L.w / 2 : x - 10, x1 = x0 + L.w, y0 = lmT ? y - 64 : y - 18, y1 = lmT ? y - 24 : y + 18, hit = y0 < 96 - py || y > 1000 + py || x0 < 30 - px || x1 > 1890 + px || (x1 > 1770 + px && y0 < 196 - py);   // HUD and compass keep-out
           if (clear && x1 > clear[0] && x0 < clear[2] && y1 > clear[1] && y0 < clear[3]) hit = true;
           for (var j = 0; j < np && !hit; j++) { var b = placed[j]; if (x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]) hit = true; }
           if (hit) a = 0;
@@ -721,7 +728,7 @@
       var park = l.k === 'p';
       W.label({ p: [l.x, park ? 2 : l.h + 3, l.z], plan: false, t: l.n, sub: park ? (l.sub || '') : l.h >= 60 ? l.h + 'm' : '', cls: 'lm' + (park ? ' park' : ''), key: 'st', pri: park ? 9 : l.h >= 200 ? 2 : Math.max(4, Math.round(10 + l.d / 300 - l.h / 40)), min: park ? 900 : 380, max: l.d < 1200 ? 9000 : 14000, w: l.n.length * 17 + 70 });
     });
-    [300, 600, 1000].forEach(function (r) { var a = 2.45; W.label({ p: [7 + Math.cos(a) * r, 1, -7 + Math.sin(a) * r], plan: false, t: r < 1000 ? r + 'm' : '1km', cls: 'dim', key: 'rings', pri: 9, min: r * 1.2, max: r * 9, w: 70 }); });
+    [300, 600, 1000].forEach(function (r) { var a = 2.45; W.label({ p: [7 + Math.cos(a) * r, 1, -7 + Math.sin(a) * r], plan: false, t: r < 1000 ? r + 'm' : '1km', cls: 'dim', key: 'rings', pri: 3, min: r * 1.2, max: r * 9, w: 70 }); });
     W.label({ p: [-1250, 1, -3900], plan: false, t: '한 강', cls: 'water', key: 'water', pri: 60, min: 3000, w: 140 });
     running = true; requestAnimationFrame(frame);
     W.ready = true;
@@ -749,8 +756,34 @@
     var seq = st.seq || {};
     var later = {};
     Object.keys(b).forEach(function (q) { if (seq[q]) later[q] = b[q]; });
-    var now = {}; Object.keys(b).forEach(function (q) { if (!seq[q]) now[q] = b[q]; });
-    tw.to(S, Object.assign({ duration: Math.min(dur, 1.6), ease: 'power2.inOut' }, now), o.lag || 0);
+    // choreography: annotations leave at once; a subject that is replaced stays until its successor is half in;
+    // stacked floor plates swap out-then-in so two plans never double-expose
+    var ANN = ['rings', 'st', 'rlab', 'dims', 'sdims', 'hdims', 'path', 'path2', 'dev', 'tags', 'ftag', 'pin', 'zt', 'rdim', 'cdim', 'b1s', 'zones', 'pfill'],
+      SUBJ = ['skin', 'roof', 'show', 'explode', 'inside', 'frame'], FLR = ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6'];
+    var g0 = Math.min(dur, 1.6), lag = o.lag || 0, grp = { now: {}, annOut: {}, subIn: {}, subOut: {}, flOut: {}, flIn: {}, cam: {}, ctxIn: {} };
+    var subjIn = SUBJ.some(function (q) { return b[q] != null && !seq[q] && b[q] > S[q] + .01; });
+    Object.keys(b).forEach(function (q) {
+      if (seq[q]) return;
+      var dn = b[q] < S[q] - .01, up = b[q] > S[q] + .01;
+      if (q === 'explode') { grp.cam[q] = b[q]; return; }   // floors travel with the camera so the subject stays framed
+      if (q === 'ctx' && up) { grp.ctxIn[q] = b[q]; return; }  // context fills in after the subject has settled
+      if (ANN.indexOf(q) >= 0 && dn) grp.annOut[q] = b[q];
+      else if (SUBJ.indexOf(q) >= 0 && dn && subjIn) grp.subOut[q] = b[q];
+      else if (SUBJ.indexOf(q) >= 0 && up) grp.subIn[q] = b[q];
+      else if (FLR.indexOf(q) >= 0 && dn) grp.flOut[q] = b[q];
+      else if (FLR.indexOf(q) >= 0 && up) grp.flIn[q] = b[q];
+      else grp.now[q] = b[q];
+    });
+    var flSwap = Object.keys(grp.flOut).length && Object.keys(grp.flIn).length;
+    var put = function (v, d, at, e) { if (Object.keys(v).length) tw.to(S, Object.assign({ duration: d, ease: e || 'power2.inOut' }, v), at); };
+    put(grp.now, g0, lag);
+    put(grp.annOut, .32, 0, 'power1.out');
+    put(grp.subIn, g0 * .75, lag);
+    put(grp.subOut, g0 * .7, lag + g0 * .4);
+    put(grp.flOut, flSwap ? g0 * .38 : g0, lag);
+    put(grp.flIn, flSwap ? g0 * .55 : g0, lag + (flSwap ? g0 * .22 : 0));
+    put(grp.cam, dur, 0, o.ease || 'power3.inOut');
+    put(grp.ctxIn, g0 * .8, lag + dur * .45);
     Object.keys(later).forEach(function (q) { var sq = seq[q]; var v = {}; v[q] = later[q]; tw.to(S, Object.assign({ duration: sq[1], ease: sq[2] || 'power1.inOut' }, v), sq[0]); });
     return tw;
   };
@@ -783,11 +816,15 @@
     ops.forEach(function (p) {
       // glass set back into the opening, a dark sill and a thin head
       if (p[4] === 'solid') { piece(sk, side, len, D, p[0], p[1], p[2], p[3], .08, FRAME, .2); return; }
-      piece(gl, side, len, D, p[0], p[1], p[2], p[3], .04, '#9fb6bd', .18);
+      piece(gl, side, len, D, p[0], p[1], p[2], p[3], .04, winCol(), .18);
       piece(sk, side, len, D, p[0] - .02, p[1] + .02, p[2] - .06, p[2], t + .04, FRAME, -.02);
       if (p[4] !== 'door') { var n = Math.max(1, Math.round((p[1] - p[0]) / 1.0)); for (var k = 1; k < n; k++) { var um2 = p[0] + (p[1] - p[0]) * k / n; piece(sk, side, len, D, um2 - .025, um2 + .025, p[2], p[3], .06, FRAME, .16); } }
     });
   }
+  // per-window night state packed into the glass vertex colour: r = light level (a few rooms dark), g = warmth
+  var wSeed = 7;
+  function wRnd() { wSeed = (wSeed * 16807) % 2147483647; return wSeed / 2147483647; }
+  function winCol() { var dark = wRnd() < .16, lv = dark ? .04 : .55 + .45 * wRnd(), wm = wRnd(); var h = function (v) { return ('0' + Math.round(v * 255).toString(16)).slice(-2); }; return '#' + h(lv) + h(wm) + '80'; }
   // one rectangular piece of a facade; inset = how far in from the outer face it starts
   function piece(mb, side, len, D, u0, u1, v0, v1, t, colr, inset) {
     inset = inset || 0; var a = -t - (-inset), o0 = inset, o1 = inset + t;   // depth band measured inward from the outer face (outer face at −.3 outside the plan line)
@@ -1204,7 +1241,7 @@
     m.userData.face = face;
     Object.defineProperty(m, 'materialFace', { value: face });
     m.material.emissiveIntensity = 0;
-    m.onBeforeRender = function () { face.emissiveIntensity = window.World.S.night * .55; };
+    m.onBeforeRender = function () { face.emissiveIntensity = window.World.S.night * 1.5; };
     return m;
   };
 
@@ -1244,7 +1281,7 @@
     L({ p: [6.25, 15.8, 11.2], t: '5층 3.2m 후퇴', cls: 'pt', key: 'sdims', pri: 6, w: 150 });
     L({ p: [6.25, -1.2, 6.6], t: '지하 두 개 층 · 대욕장', cls: 'pt', key: 'sdims', pri: 6, w: 240 });
     // zone tags per floor (shown when that floor is in focus)
-    var zt = function (lv, x, y, z, t, sub, cls, pri) { L({ p: [x, FL[lv].y + z, y], t: t, sub: sub, cls: 'tag ' + (cls || ''), key: 'zt', lv: lv, pri: pri || 8, w: (t.length + (sub ? sub.length : 0)) * 19 + 50, onlyFloor: lv }); };
+    var zt = function (lv, x, y, z, t, sub, cls, pri, ww) { L({ p: [x, FL[lv].y + z, y], t: t, sub: sub, cls: 'tag ' + (cls || ''), key: 'zt', lv: lv, pri: pri || 8, w: ww || (t.length + (sub ? sub.length : 0)) * 19 + 50, onlyFloor: lv }); };
     zt(1, 12.5, 15.3, 1.0, '온탕', '', 'w'); zt(1, 11.4, 11.2, 1.0, '열탕', '', 'w', 6); zt(1, 13.8, 11.2, 1.0, '냉탕', '', 'w', 6);
     zt(1, 3.9, 16.3, 2.8, '건식 사우나', '', 'w'); zt(1, 7.6, 8.0, 1.2, '좌식 샤워', '14석', 'w'); zt(1, 10.0, -.2, 2.2, '탈의 · 파우더', '라커 약 60', 'w');
     zt(1, 2.3, 4.0, 1.8, '기계식 주차 6대', '카리프트 · 턴테이블', 'c'); zt(1, .8, 12.5, 2.4, '방화문', '→ 피난계단', 'c', 9); zt(1, 5.45, 9.6, 3.2, '방화벽', '', 'c', 10); zt(1, .6, 15.8, 2.4, '피난계단', '', 'c', 12);
@@ -1254,7 +1291,7 @@
     zt(2, 9.3, 2.4, 2.0, '키오스크', '2대', 'c', 4); zt(2, 10.3, 6.4, 1.6, '게이트 · 신발장', '', 'c', 4); zt(2, 5.7, -1.2, 1.0, '입구', '', 'hot', 2); zt(2, 1.6, 3.0, 2.4, '카리프트', '', 'c'); zt(2, 12.7, 6.0, 2.6, '계단 · EV', '', 'c', 12);
     zt(3, 4.15, 6.75, 2.6, '2단 캡슐', '12 × 2단', 'w', 3); zt(3, 4.15, 1.45, 2.4, '캐빈 4', '', 'w'); zt(3, 4.15, 12.05, 2.4, '캐빈 4', '', 'w'); zt(3, 11.9, 1.6, 2.2, '라커', '', 'w'); zt(3, 12.8, 11.3, 2.2, '파우더룸', '', 'w');
     zt(5, 4.15, 6.75, 2.6, '2단 캡슐', '12 × 2단', 'm', 3); zt(5, 4.15, 1.45, 2.4, '캐빈 4', '', 'm'); zt(5, 4.15, 11.0, 2.2, '라커', '', 'm'); zt(5, 12.4, 1.4, 2.2, '화장실 · 세면', '', 'm'); zt(5, 7.0, 12.8, .6, '3층 지붕 · 1.5m 후퇴', '', 'c');
-    for (var k = 0; k < 4; k++) { zt(6, .25 + k * 2.32 + 1.1, 2.3, 2.9, '50' + (k + 1), '', 'r', 6); zt(6, .25 + k * 2.32 + 1.1, 8.1, 2.9, '50' + (k + 5), '', 'r', 6); }
+    for (var k = 0; k < 4; k++) { zt(6, .25 + k * 2.32 + 1.1, 2.3, 2.9, '50' + (k + 1), '', 'r', 6, 62); zt(6, .25 + k * 2.32 + 1.1, 8.1, 2.9, '50' + (k + 5), '', 'r', 6, 62); }
     zt(6, 6.0, 11.2, 1.4, '전용 테라스', '4층 지붕', 'c', 7); zt(6, 4.9, 5.15, 2.4, '복도 1.5m', '', 'c', 9);
     // B1 section through the baths (cut at x = 11.6)
     [['층고 5.4m', '', -2.7, 2.0, 'dim', 1], ['B2 · 3.67m', '', -7.2, 2.0, 'dim', 2], ['지면 GL ±0', '', .25, 2.0, 'dim', 3]].forEach(function (q) { L({ p: [14.32, q[2], q[3]], t: q[0], sub: q[1], cls: q[4], key: 'b1s', pri: q[5], w: 150 }); });
@@ -1319,6 +1356,14 @@
     txt.nodeValue = fmt(0);
     gsap.to(o, { v: to, duration: 1.4, delay: delay, ease: 'power2.out', onUpdate: function () { txt.nodeValue = fmt(o.v); } });
   }
+  // typesetting: a line never starts with a middle dot, a unit or a lone short word
+  function glue(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var v = n.nodeValue, v2 = v.replace(/ ·/g, '\u00a0·').replace(/ (−?\d[\d.,]*%)/g, '\u00a0$1').replace(/ (\S{1,2})$/, '\u00a0$1');
+      if (v2 !== v) n.nodeValue = v2;
+    }
+  }
   function enter(root, d0) {
     d0 = d0 || 0;
     var chars = root.querySelectorAll('.ch');
@@ -1334,7 +1379,8 @@
   D.split = function (s) {   // wrap characters for the title animation, keeping words together
     return s.split(/(<br>)/).map(function (part) {
       if (part === '<br>') return part;
-      return part.split(' ').map(function (w) { return '<span style="white-space:nowrap">' + Array.from(w).map(function (c) { return '<span class="ch">' + c + '</span>'; }).join('') + '</span>'; }).join('<span class="ch"> </span>');
+      return part.split(' ').map(function (w) { if (/^[A-Za-z][A-Za-z.&\-]*$/.test(w)) return '<span class="ch">' + w + '</span>';   // Latin words move as one, so their kerning survives
+        return '<span style="white-space:nowrap">' + Array.from(w).map(function (c) { return '<span class="ch">' + c + '</span>'; }).join('') + '</span>'; }).join('<span class="ch"> </span>');
     }).join('');
   };
 
@@ -1361,9 +1407,10 @@
     var crossAct = prev >= 0 && SC[prev].act !== act && !o.instant;
     var swap = function () {
       // DOM
-      if (curEl) { var old = curEl; gsap.killTweensOf(old); gsap.to(old, { opacity: 0, duration: o.instant ? 0 : crossAct ? .5 : .35, ease: 'power1.out', onComplete: function () { old.remove(); } }); }
+      if (curEl) { var old = curEl, fd = o.instant ? 0 : crossAct ? .5 : .35; sceneHost.querySelectorAll('section.sc').forEach(function (s) { if (s !== old && s.parentNode) { gsap.killTweensOf(s); s.remove(); } }); gsap.killTweensOf(old); gsap.to(old, { opacity: 0, duration: fd, ease: 'power1.out', onComplete: function () { old.remove(); } }); setTimeout(function () { if (old.parentNode && old !== curEl) old.remove(); }, fd * 1000 + 250); }
       var el = document.createElement('section'); el.className = 'sc ' + (s.cls || ''); el.setAttribute('aria-label', s.menu);
       el.innerHTML = typeof s.html === 'function' ? s.html() : (s.html || '');
+      glue(el);
       sceneHost.appendChild(el); curEl = el;
       D.clear = s.clear || (s.map === false ? [0, 0, 1920, 1080] : null);
       deck.classList.toggle('dark', !!s.dark);
@@ -1523,7 +1570,7 @@
     return s;
   }
   var BLD = function (o) { var s = { t: [7.1, 6.5, 6.75], r: 78, el: 20, az: -40, shx: -.2, spin: 2.2, dig: 1, dims: 0 }; for (var q in o || {}) s[q] = o[q]; return s; };
-  var EXP = function (o) { var s = { explode: 1, ftag: 1, fcut: 2.2, roof: 0, dig: 1, t: [7.1, 24.5, 6.75], r: 112, el: 17, az: -34, shx: .16, ctx: .55, rlab: 0 }; for (var q in o || {}) s[q] = o[q]; return s; };
+  var EXP = function (o) { var s = { explode: 1, ftag: 1, fcut: 2.2, roof: 0, dig: 1, t: [7.1, 23.5, 6.75], r: 114, el: 17, az: -34, shx: .16, ctx: .55, rlab: 0 }; for (var q in o || {}) s[q] = o[q]; return s; };
   var MAPG = { t: [-80, 0, 260], r: 2700, el: 58, az: 21, rise: .35, rail: 1, st: 1, rings: 1, pin: 1, water: 1 };
   // camera rule: walking forward, the view only ever closes in (map → district → building → floors → room); e2e.js asserts it
   var MAPS = { t: [-300, 0, 900], r: 7000, el: 60, az: 16, rise: .25, rail: .5, st: 1, pin: 1, water: 1, shx: .3, shy: -.02 };
@@ -1543,7 +1590,7 @@
     return '<div class="rg' + (hot ? ' hot' : '') + '" data-a><div class="rg-l">' + l + '</div><div class="rg-t"><i class="rg-x" data-w style="left:' + x0 + '%;width:' + Math.max(.9, x1 - x0) + '%"></i><span class="rg-v" style="left:' + x1 + '%">' + note + '</span></div></div>';
   }
   function bm(name, city, n, u, how, use, hot) {
-    return '<div class="card' + (hot ? ' ink' : '') + '" data-a style="flex:1;display:flex;flex-direction:column;gap:14px"><div class="muted" style="font-size:17px;font-weight:700;letter-spacing:.08em">' + city + '</div><div style="font-size:27px;font-weight:700;line-height:1.2">' + name + '</div><div class="stat-n" style="font-size:56px">' + n + '<small>' + u + '</small></div><div style="font-size:18px;line-height:1.45"><span class="muted">결합 방식</span><br><b>' + how + '</b></div><div style="font-size:18px;line-height:1.45;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)"><span class="muted">적용 요소</span><br><b>' + use + '</b></div></div>';
+    return '<div class="card' + (hot ? ' ink' : '') + '" data-a style="flex:1;display:flex;flex-direction:column;gap:14px"><div class="muted" style="font-size:17px;font-weight:700;letter-spacing:.08em">' + city + '</div><div style="font-size:27px;font-weight:700;line-height:1.2">' + name + '</div><div class="stat-n" style="font-size:56px">' + n + '<small>' + u + '</small></div><div style="font-size:18px;line-height:1.45"><span class="muted">' + (hot ? '구성' : '결합 방식') + '</span><br><b>' + how + '</b></div><div style="font-size:18px;line-height:1.45;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)"><span class="muted">적용 요소</span><br><b>' + use + '</b></div></div>';
   }
   function acc(v) { return v === 1 ? '<i class="ok"></i>' : v === 0 ? '<i class="no"></i>' : '<b class="part">' + v + '</b>'; }
   function stack(name, a, b, c, tot, hot) {
@@ -1565,16 +1612,16 @@
   }
 
   add({ id: 'cover', act: 'a0', menu: '표지', osm: true, clear: [40, 380, 1400, 1010],
-    w: { t: [-600, 0, 1500], r: 7600, el: 62, az: 21, rise: 0, rail: .38, st: 1, pin: 1, water: 1, shx: .14, shy: -.02 },
-    html: '<div class="veil cover-v"></div><div class="cover"><div class="cover-k" data-a>VENDIT × FLAT ONE · 2026. 12</div><h1 class="cover-h"><span class="l1" data-a>역삼동 604-10 신축 운영 제안</span>' + sp('Hotel At Yeoksam') + '</h1><p class="cover-s" data-a>대욕장 · 캡슐 · 캐빈 · 객실 · 카페<small>운영 벤디트 · 설계 PM·인테리어 플렛원</small></p></div><div class="cover-by" data-a><span>서울 강남구 역삼동 604-10 · 논현로105길 42</span><span>호텔명은 가칭</span></div>' });
+    w: { t: [-450, 0, 900], r: 7600, el: 62, az: 21, rise: 0, rail: .38, st: 1, pin: 1, water: 1, shx: .3, shy: -.02 },
+    html: '<div class="veil cover-v"></div><div class="cover"><div class="cover-k" data-a>VENDIT × FLAT ONE · 2026. 12</div><h1 class="cover-h"><span class="l1" data-a>역삼동 604-10 신축 운영 제안</span>' + sp('Hotel At Yeoksam') + '</h1><p class="cover-s" data-a>대욕장 · 캡슐 · 캐빈 · 객실 · 카페<small>운영 벤디트 · 설계 PM·인테리어 플렛원</small></p></div><div class="cover-by" data-a><span>서울 강남구 역삼동 604-10 · 논현로105길 42 · 호텔명은 가칭</span></div>' });
 
   add({ id: 'summary', act: 'a0', menu: '요약', clear: [0, 0, 1300, 1080],
     w: MAPS,
     html: sheet('00 — 요약', '운영은 벤디트, 설계 PM·인테리어는 플렛원<br>보수적으로 잡아도 소유주 연 8.23억 원', '근린생활시설로 임대할 때 예상 월세 6,000만 원을 그대로 보장하고, 그 위의 이익을 나눕니다. 가동률을 서울 평균보다 낮게 잡은 보수적 기준에서 연 8.23억 원(보장 7.2억 + 배분 1.03억)입니다.',
-      '<div class="colx" style="width:610px">' + stats([stat('25.2', '억 원', '연 매출 · 보수적 기준'), stat('10.6', '억 원', '연 영업이익 · 보수적 기준'), stat('6,000', '만 원', '소유주 월 보장액'), stat('8.23', '억 원', '소유주 연 수입', 'hot')], 'sm g2') +
+      '<div class="colx" style="width:610px">' + stats([stat('25.2', '억 원', '연 매출 · 보수적 기준'), stat('10.65', '억 원', '연 영업이익 · 보수적 기준'), stat('6,000', '만 원', '소유주 월 보장액'), stat('8.23', '억 원', '소유주 연 수입', 'hot')], 'sm g2') +
       '<div style="margin-top:44px"><p class="h4" data-a>소유주 연 수입 · 억 원</p>' + hbars([{ l: '근생 임대', v: 7.2, t: '7.2', c: 'mute' }, { l: '제안 · 하방', v: 7.2, t: '7.2<small>보장</small>' }, { l: '제안 · 보수적 기준', v: 8.23, t: '8.23<small>+14%</small>', c: 'hot' }, { l: '제안 · 상향', v: 8.75, t: '8.75<small>+22%</small>' }], 8.75, 72) + '</div></div>' +
       '<div class="colx" style="width:540px">' + kv([['구성', '지하 대욕장 2개 층 · 1층 카페 겸 프런트 · 2~4층 캡슐 72·캐빈 20 · 5층 객실 8'], ['운영', '벤디트 · 셀프 체크인 · 성별 층 카드키 · 원격 관제'], ['설계·인테리어', '플렛원 · 설계 PM · 캡슐 모듈 · 가구'], ['인허가', '제3종일반주거 · 관광진흥법 호스텔업 · 도로 폭 요건 확인'], ['수익 구조', '월 보장액 우선 지급 + 초과 이익 30% 배분 · 운영 수수료 없음']], 'tight') + '</div>',
-      { cls: 'narrow', bs: 'top:360px', src: '가도면 기준 스터디 · 보수적 가정(가동률 78% · 부대 매출 목표의 90% · 운영비 예비비 5%) · 사업비는 설계 확정 후 산정(미정)' }) });
+      { cls: 'narrow', bs: 'top:360px', src: '가도면 기준 스터디 · 보수적 가정(가동률 78% · 부대 매출 목표의 90% · 매출의 5% 예비비 차감) · 사업비는 설계 확정 후 산정(미정)' }) });
 
   add({ id: 'process', act: 'a0', menu: '진행 단계', map: false,
     w: MAPS,
@@ -1582,7 +1629,7 @@
       '<div style="width:100%;padding-top:90px" class="big-steps">' + steps([
         ['01 · 지금', '사전 기획', '가도면 · 객실 구성 · 매출 모델 · 운영 구조<br><b>담당</b> 벤디트 · 플렛원<br><b>결과</b> 본 제안서'],
         ['02 · 1~3개월', '설계 반영', '설계 PM · 대욕장·객실 층 상세 · 인허가 협의<br><b>담당</b> 플렛원 · 벤디트<br><b>결과</b> 실시설계 반영안'],
-        ['03 · 약 12개월', '공사', '신축 공사 · 인테리어·모듈 제작 병행 · 공정 관리<br><b>담당</b> 소유주 · 플렛원<br><b>결과</b> 준공 · 운영 설비'],
+        ['03 · 약 12개월', '공사', '신축 공사 · 공정 관리 · 객실 모듈 제작 병행<br><b>담당</b> 시공사 · 플렛원<br><b>결과</b> 준공 · 운영 설비'],
         ['04 · 준공 즉시', '오픈 · 운영', '시스템 설치 · 판매 채널 사전 오픈 · 채용·교육<br><b>담당</b> 벤디트<br><b>결과</b> 첫 달부터 보장액']], 0) + '</div>',
       { cls: 'top', src: '건축 도면을 받은 뒤 객실 수와 매출을 다시 산정합니다' }) });
 
@@ -1600,7 +1647,7 @@
     w: { t: [-120, 0, 160], r: 1350, el: 44, az: 40, rise: 1, rail: 1, st: 1, pin: 1, shx: .18 },
     html: sheet('01 — 수요', '2026년 방한 외국인은 10월까지<br>이미 2025년 연간을 넘음', null,
       '<div class="colx" style="width:520px">' + stats([stat('1,927', '만 명', '2026년 1~10월 방한 외국인<br>전년 같은 기간 +21.8%', 'hot'), stat('79', '%', '서울 호텔 가동률 2025'), stat('78.8', '%', '개별여행 비중 2025 4Q')], 'col sm') + '</div>' +
-      '<div class="colx" style="flex:1"><p class="h4" data-a>방한 외국인 · 만 명</p>' + vbars([{ l: '2019', v: 1750, t: '1,750', c: 'mute' }, { l: '2023', v: 1103, t: '1,103', c: 'mute' }, { l: '2024', v: 1637, t: '1,637', c: 'mute' }, { l: '2025', v: 1894, t: '1,894' }, { l: '2026 · 1~10월', v: 1927, t: '1,927', c: 'hot' }], 1927, 520) + '</div>',
+      '<div class="colx" style="flex:1"><p class="h4" data-a>방한 외국인 · 만 명</p>' + vbars([{ l: '2019', v: 1750, t: '1,750', c: 'mute' }, { l: '2020~22<br>생략', v: 0, t: '', c: 'brk' }, { l: '2023', v: 1103, t: '1,103', c: 'mute' }, { l: '2024', v: 1637, t: '1,637', c: 'mute' }, { l: '2025', v: 1894, t: '1,894' }, { l: '2026 · 1~10월', v: 1927, t: '1,927', c: 'hot' }], 1927, 520) + '</div>',
       { cls: 'full', src: '자료: 한국관광공사 · 문화체육관광부 · 쿠시먼앤드웨이크필드 · 2026. 12 조회 · 2026년은 1~10월 누계' }) });
 
   add({ id: 'pricing', act: 'a1', menu: '주변 요금', map: false,
@@ -1614,7 +1661,7 @@
 
   add({ id: 'benchmark', act: 'a1', menu: '사우나 + 캡슐 사례', map: false,
     w: { t: [-120, 0, 160], r: 1350, el: 44, az: 40, rise: 1, rail: 1, st: 1, pin: 1, shx: .18 },
-    html: sheet('01 — 사우나 + 캡슐 사례', '도쿄 · 나고야는 사우나 + 캡슐 결합<br>서울은 벤디트 캡슐 실적', null,
+    html: sheet('01 — 사우나 결합 숙박 사례', '도쿄 · 나고야는 숙박에 사우나를 결합<br>서울에서는 벤디트가 캡슐 운영 중', null,
       '<div style="display:flex;gap:22px;width:100%;flex-direction:column"><div style="display:flex;gap:22px">' +
       bm('도시(℃) 에비스', '도쿄', '162', '캡슐', '남 102 · 여 60 캡슐 · 사우나 단독 이용 가능', '성별 층 분리 · 외부 이용권') +
       bm('사우나&캡슐 홋쿠오(北欧)', '도쿄 우에노', '198', '실', '사우나 · 노천탕 · 남성 전용 · 나이트 플랜', '심야 이용 상품') +
@@ -1624,7 +1671,7 @@
       { cls: 'full', bs: 'top:310px;align-items:center', src: '자료: Time Out Tokyo · 잘란 · 유통뉴스 · 라쿠텐 트래블 · 벤디트 결산 · 2026. 12 조회' }) });
 
   add({ id: 'ch2', act: 'a2', menu: '02 대지와 건물', osm: true, clear: [60, 200, 1100, 900],
-    w: { t: [10, 0, 2], r: 900, el: 52, az: 8, rise: 1, pin: 1, rlab: 1, shx: .2 },
+    w: { t: [10, 0, 2], r: 900, el: 52, az: 8, rise: 1, skin: 0, pin: 1, rlab: 1, shx: .2 },
     html: chap('02', '대지와 건물', [['A', '대지와 규모'], ['B', '매스'], ['C', '층별 면적'], ['D', '층별 구성'], ['E', '출입 권한']]) });
 
   add({ id: 'site', act: 'a2', menu: '대지와 규모', osm: true, clear: CLR,
@@ -1641,8 +1688,8 @@
 
   add({ id: 'areas', act: 'a2', menu: '층별 면적', clear: [0, 0, 1920, 1080],
     w: EXP({ shx: -.3, shy: .1, ftag: 0, spin: 1.2, ctx: .5 }),
-    html: sheet('02 — 층별 면적', '가도면 바닥면적 473.5평에 판매 단위 100', null,
-      '<table class="t" data-a><thead><tr><th>층</th><th>용도</th><th class="r">바닥면적</th><th class="r">층고</th><th class="r">판매 단위</th></tr></thead><tbody>' +
+    html: sheet('02 — 층별 면적', '가도면 바닥면적 473.5평에 100실', null,
+      '<table class="t" data-a><thead><tr><th>층</th><th>용도</th><th class="r">바닥면적</th><th class="r">층고</th><th class="r">실 수</th></tr></thead><tbody>' +
       [['5F', '객실', '44평', '3.3m', '객실 8', 'var(--room)'], ['4F', '남성 캡슐 · 캐빈', '51.5평', '3.3m', '캡슐 24 · 캐빈 4', 'var(--men)'], ['3F', '여성 캡슐 · 캐빈', '58평', '3.3m', '캡슐 24 · 캐빈 8', 'var(--women)'], ['2F', '여성 캡슐 · 캐빈', '58평', '3.3m', '캡슐 24 · 캐빈 8', 'var(--women)'], ['1F', '프런트 · 카페 라운지', '58평', '3.3m', '—', '#16181d'], ['B1', '여성 대욕장 · 주차', '102평', '5.4m', '—', 'var(--women)'], ['B2', '남성 대욕장 · 기계실 · 주차', '102평', '3.67m', '—', 'var(--men)']]
         .map(function (r) { return '<tr><td><span class="sw" style="--c:' + r[5] + '"></span><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td class="r">' + r[2] + '</td><td class="r">' + r[3] + '</td><td class="r">' + r[4] + '</td></tr>'; }).join('') +
       '<tr class="tot"><td>합계</td><td>지상 269.5평 · 지하 204평</td><td class="r">473.5평</td><td></td><td class="r">100</td></tr></tbody></table>',
@@ -1650,9 +1697,9 @@
 
   add({ id: 'program', act: 'a2', menu: '층별 구성', clear: CLR,
     w: EXP({ seq: { explode: [.2, 2.2, 'power2.inOut'] } }),
-    html: panel(head('02 — 층별 구성', '성별로 층과 욕장을 나눈<br>100 판매 단위', '여성은 2·3층과 B1 대욕장, 남성은 4층과 B2 대욕장으로 동선이 이어집니다.') +
+    html: panel(head('02 — 층별 구성', '성별로 층과 욕장을 나눈<br>100실 구성', '여성은 2·3층과 B1 대욕장, 남성은 4층과 B2 대욕장으로 동선이 이어집니다.') +
       stats([stat('72', '캡슐', '여성 48 · 남성 24'), stat('20', '캐빈', '여성 16 · 남성 4'), stat('8', '객실', '5층')], 'sm') +
-      leg([['여성 구역', 'var(--women-a)'], ['남성 구역', 'var(--men-a)'], ['객실', 'var(--room-a)'], ['카페 · 공용', '#efdcbb']]) +
+      leg([['여성 구역', 'var(--women-a)'], ['남성 구역', 'var(--men-a)'], ['객실', 'var(--room-a)'], ['카페 · 공용', '#d8d1c4']]) +
       src('층을 들어 올린 모습 · 각 층 바닥에서 1.7~2.2m 높이로 자른 평면')) });
 
   add({ id: 'access', act: 'a2', menu: '출입 권한', clear: CLR,
@@ -1671,9 +1718,9 @@
     w: EXP({ ftag: 0, dev: 1, shx: .2 }),
     html: sheet('03 — 벤디트', '시스템 도입 1,464곳<br>직영 호텔 4곳 운영', null,
       '<div class="colx" style="width:560px">' + stats([stat('1,464', '곳', '시스템 도입 사업장 · 약 4만 6,000실'), stat('1', '조 원', '누적 예약 거래대금'), stat('182', '실', '직영 호텔 4곳'), stat('2021년', '', '설립 · 본사 31명')], 'col sm') + '</div>' +
-      '<div class="colx" style="width:420px"><p class="h4" data-a>매출 · 억 원</p>' + vbars([{ l: '2023', v: 19, t: '19', c: 'mute' }, { l: '2024', v: 0, t: '', c: 'brk' }, { l: '2025', v: 49, t: '49' }, { l: '2026 전망', v: 100, t: '100', c: 'hot' }], 100, 480) + '</div>' +
+      '<div class="colx" style="width:420px"><p class="h4" data-a>매출 · 억 원</p>' + vbars([{ l: '2023', v: 19, t: '19', c: 'mute' }, { l: '2025', v: 49, t: '49' }, { l: '2026 전망', v: 100, t: '100', c: 'hot' }], 100, 480) + '</div>' +
       '<div class="colx" style="flex:1">' + photo('gangnam_ext.jpg', '호텔 앳 강남 · 직영', 'height:520px') + '</div>',
-      { cls: 'full', src: '자료: 벤디트 · 2026. 11 · 2023~2025년 감사 수치, 2026년 전망' }) });
+      { cls: 'full', src: '자료: 벤디트 · 2026. 11 · 2023 · 2025년 감사 수치(2024년 생략), 2026년 전망' }) });
 
   add({ id: 'gangnam', act: 'a3', menu: '호텔 앳 강남', map: false,
     w: EXP({ ftag: 0, dev: 1, shx: .2 }),
@@ -1701,7 +1748,7 @@
   add({ id: 'flatone', act: 'a3', menu: '플렛원', map: false,
     w: EXP({ ftag: 0, dev: 1, shx: .2 }),
     html: sheet('03 — 플렛원', '호텔 앳 강남을 설계부터 모듈 제작까지 직접 완성', null,
-      '<div style="display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:18px;flex:1.4">' + photo('gangnam_capsule.jpg', '호텔 앳 강남 · 캡슐 모듈 제작 · 시공', 'grid-row:span 2') + photo('gangnam_cafe.jpg', '호텔 앳 강남 · 카페 카운터 겸 프런트') + photo('fo_showroom.jpg', '플렛원 쇼룸 · 트래버틴 · 스테인리스') + '</div>' +
+      '<div style="display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:18px;flex:1.4">' + photo('gangnam_capsule.jpg', '호텔 앳 강남 · 캡슐 모듈 제작 · 시공', 'grid-row:span 2') + photo('gangnam_cafe.jpg', '호텔 앳 강남 · 카페 카운터 겸 프런트') + photo('fo_office.jpg', '플렛원 작업 사례 · 오피스 · 커튼 파티션') + '</div>' +
       '<div class="colx" style="width:470px">' + kv([['실적', '호텔 앳 강남 설계·시공 · 캡슐 모듈 · 가구·FF&E'], ['본 건', '설계 PM · 대욕장·객실 층 인테리어 · 캡슐·캐빈 제작'], ['방식', '설계부터 준공까지 한 팀 · 공정·품질 관리']]) + '</div>',
       { cls: 'full' }) });
 
@@ -1718,11 +1765,11 @@
 
   add({ id: 'staffing', act: 'a3', menu: '운영 인력', map: false,
     w: focus(2, { path: 1, az: -38, el: 34, r: 62, t: [7.4, .8, 5.2], shx: 0, shy: .12, zt: 0, dev: 1 }),
-    html: sheet('03 — 운영 인력', '현장 6명이 100 판매 단위를 운영', null,
+    html: sheet('03 — 운영 인력', '현장 6명이 100실을 운영', null,
       '<div class="colx" style="width:600px">' + stats([stat('6', '명', '현장 직원 · 교대 포함', 'hot'), stat('2', '개 직무', '카페·프런트 · 객실·대욕장')], 'sm') +
       '<table class="t" data-a style="margin-top:36px"><thead><tr><th>역할</th><th class="r">인원</th><th>비고</th></tr></thead><tbody><tr><td><b>카페 · 프런트</b></td><td class="r"><b>4</b></td><td>프런트 겸임 · 야간 교대</td></tr><tr><td><b>객실 · 대욕장</b></td><td class="r"><b>2</b></td><td>대욕장 관리 겸임 · 정비·린넨 외주 비용 반영</td></tr></tbody></table></div>' +
-      '<div class="colx" style="flex:1"><p class="h4" data-a>현장 1명당 판매 단위 · 직영 호텔 중 3곳</p>' + hbars([{ l: '<b>호텔 앳 강남</b>36실 2명', v: 18, t: '18' }, { l: '<b>송담 호텔</b>49실 3명', v: 16, t: '16', c: 'mute' }, { l: '<b>더 아르코</b>49실 8명', v: 6, t: '6', c: 'mute' }, { l: '<b>본 건</b>100 단위 6명', v: 17, t: '17', c: 'hot' }], 18, 78) + '</div>',
-      { bs: 'align-items:flex-start;top:330px', cls: 'full', src: '호텔 앳 강남 · 카페 카운터 겸 프런트 운영 방식 적용' }) });
+      '<div class="colx" style="flex:1"><p class="h4" data-a>현장 1명당 실 수 · 직영 호텔 중 3곳</p>' + hbars([{ l: '<b>호텔 앳 강남</b>36실 2명', v: 18, t: '18' }, { l: '<b>송담 호텔</b>49실 3명', v: 16, t: '16', c: 'mute' }, { l: '<b>더 아르코</b>49실 8명', v: 6, t: '6', c: 'mute' }, { l: '<b>본 건</b>100 단위 6명', v: 17, t: '17', c: 'hot' }], 18, 78) + '</div>',
+      { bs: 'align-items:flex-start;top:330px', cls: 'full', src: '호텔 앳 강남 · 카페 카운터 겸 프런트 운영 방식 적용 · 카페·프런트 4명은 주간 2 · 야간 1 교대와 휴무 대체 · 객실 정비·린넨은 외주로 운영비에 반영 · 야간은 원격 관제 병행' }) });
 
   add({ id: 'ch3', act: 'a4', menu: '04 공간 구성', clear: [60, 200, 1100, 900],
     w: { t: [7.1, 7, 6.75], r: 62, el: 18, az: -30, dig: 1, skin: 1, shx: .2, sun: 1 },
@@ -1770,14 +1817,14 @@
 
   add({ id: 'f2', act: 'a4', menu: '2·3층 여성 캡슐 · 캐빈', clear: CLR,
     w: focus(3),
-    html: panel(head('04 — 여성 캡슐 · 캐빈 · 2·3F', '2·3층 같은 배치<br>층당 32 판매 단위') +
+    html: panel(head('04 — 여성 캡슐 · 캐빈 · 2·3F', '2·3층 같은 배치<br>층당 32실') +
       stats([stat('24', '캡슐', '2단 · 12 × 2'), stat('8', '캐빈', '남측 4 · 북측 4'), stat('64', '단위', '2·3층 합계', 'hot')], 'sm') +
       bul(['층 출입은 여성 카드키만', '캐빈 1.9 × 2.3m · 잠금문', '세면·파우더 층마다 · 샤워는 B1']) +
       src('가도면 · 층당 58평 · 실측·설계 후 확정')) });
 
   add({ id: 'f4', act: 'a4', menu: '4층 남성 캡슐 · 캐빈', clear: CLR,
     w: focus(5),
-    html: panel(head('04 — 남성 캡슐 · 캐빈 · 4F', '북측 1.5m 후퇴<br>남성 전용 28 판매 단위') +
+    html: panel(head('04 — 남성 캡슐 · 캐빈 · 4F', '북측 1.5m 후퇴<br>남성 전용 28실') +
       stats([stat('24', '캡슐', '2단 · 12 × 2'), stat('4', '캐빈', '남측'), stat('51.5', '평', '바닥면적')], 'sm') +
       bul(['층 출입은 남성 카드키만', '샤워 · 대욕장은 B2', '북측 1.5m는 3층 지붕 · 화단']) +
       src('가도면 · 일조 사선 후퇴 반영 · 실측·설계 후 확정')) });
@@ -1791,7 +1838,7 @@
 
   add({ id: 'units', act: 'a4', menu: '캡슐 · 캐빈', clear: CLR,
     w: { show: 1, cdim: 1, t: [3.3, 34 + 1.0, 1.0], r: 17, el: 24, az: -20, fov: 32, shx: .22, dig: 1, ctx: 1, sun: 1 },
-    html: panel(head('04 — 캡슐 · 캐빈', '캡슐은 호텔 앳 강남 규격<br>캐빈은 서서 움직이는 1인실') +
+    html: panel(head('04 — 캡슐 · 캐빈', '캡슐은 호텔 앳 강남 규격<br>캐빈은 서서 생활할 수 있는 1인실') +
       '<div style="display:flex;gap:18px;margin-top:30px">' +
       '<div class="card" data-a style="flex:1"><p class="h4">캡슐 · 72</p><div class="stat-n" style="font-size:44px">65,000<small>원</small></div><p class="muted" style="font-size:18px;margin:8px 0 0">1.2 × 1.1 × 2.2m · 블라인드 · 조명 · 콘센트</p></div>' +
       '<div class="card" data-a style="flex:1"><p class="h4">캐빈 · 20</p><div class="stat-n" style="font-size:44px">90,000<small>원</small></div><p class="muted" style="font-size:18px;margin:8px 0 0">1.9 × 2.3 × 2.1m · 잠금문 · 수납</p></div></div>' +
@@ -1819,7 +1866,7 @@
       '<div class="card ink" data-a style="position:absolute;right:96px;bottom:130px;width:500px"><p class="h4">소유주 연 수입 · 보수적 기준</p><div class="stat-n" style="font-size:92px;color:#ff8a6c" data-n="8.23">8.23<small>억 원</small></div><div style="display:flex;gap:30px;margin-top:16px;font-size:19px"><span><span class="muted">월 보장 × 12</span><br><b style="font-size:26px">7.2억</b></span><span><span class="muted">초과 이익 30%</span><br><b style="font-size:26px">1.03억</b></span><span><span class="muted">근생 임대 대비</span><br><b style="font-size:26px">+14%</b></span></div></div>' });
 
   add({ id: 'inventory', act: 'a5', menu: '판매 구성과 요금', map: false, w: ROOMV(),
-    html: sheet('05 — 판매 구성과 요금 · 보수적 기준', '캡슐 1실 일 매출 5.1만 원 · 호텔 앳 강남 실당 약 8.3만 원보다 낮게 잡음', null,
+    html: sheet('05 — 판매 구성과 요금 · 보수적 기준', '캡슐 1실 일 매출 5.1만 원 · 호텔 앳 강남 실당 약 8.3만 원보다 낮게 책정', null,
       '<table class="t" data-a style="flex:1"><thead><tr><th>구분</th><th class="r">수량</th><th class="r">기준가</th><th class="r">가동률</th><th class="r">연 매출 · 백만 원</th><th style="width:330px"></th></tr></thead><tbody>' +
       [['캡슐 · 여성 48 · 남성 24', '72', '65,000원', '78%', 1332], ['캐빈 · 여성 16 · 남성 4', '20', '90,000원', '78%', 512], ['객실 · 5층', '8', '130,000원', '78%', 296]].map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td class="r">' + r[1] + '</td><td class="r">' + r[2] + '</td><td class="r">' + r[3] + '</td><td class="r"><b>' + r[4].toLocaleString() + '</b></td><td><i class="ibar" data-w style="width:' + (r[4] / 1332 * 100) + '%"></i></td></tr>'; }).join('') +
       '<tr class="hi"><td><b>숙박 합계</b></td><td class="r"><b>100</b></td><td></td><td></td><td class="r"><b>2,141</b></td><td class="muted">85.0%</td></tr>' +
@@ -1829,38 +1876,38 @@
       { cls: 'full', src: '보수적 가정 · 가동률 78%는 서울 호텔 평균 79%보다 낮게 · 대욕장·카페는 목표(일 40명 · 55만 원)의 90% · 5.1만 = 65,000원 × 78% · 8.3만 = 호텔 앳 강남 월 약 9,000만 원 ÷ 36실 ÷ 30일 · 백만 원, 반올림' }) });
 
   add({ id: 'revenue', act: 'a5', menu: '연 매출', map: false, w: ROOMV(),
-    html: sheet('05 — 연 매출', '보수적 기준 연 매출 25.2억 원<br>영업이익 10.6억 원', null,
+    html: sheet('05 — 연 매출', '보수적 기준 연 매출 25.2억 원<br>영업이익 10.65억 원', null,
       '<div class="colx" style="width:560px"><div class="stks">' + stack('하방', 17.29, 1.75, 1.61, '20.7억') + stack('보수적 기준', 21.41, 1.97, 1.81, '25.2억', 1) + stack('상향', 23.33, 2.19, 2.01, '27.5억') + '</div>' + leg([['숙박', 'var(--ink)'], ['대욕장 외부 이용', 'var(--bath)'], ['카페', '#c9c5bc']]) + '</div>' +
       '<div class="colx" style="flex:1;padding-top:40px"><table class="t" data-a><thead><tr><th>안</th><th class="r">가동률</th><th class="r">요금</th><th class="r">대욕장 · 카페</th><th class="r">월평균 매출</th><th class="r">연 영업이익</th></tr></thead><tbody>' +
       '<tr><td><b>하방</b></td><td class="r">70%</td><td class="r">기준가 −10%</td><td class="r">목표 −20%</td><td class="r">약 1.72억</td><td class="r">7.09억</td></tr>' +
       '<tr class="hi"><td><b>보수적 기준</b></td><td class="r">78%</td><td class="r">기준가</td><td class="r">목표 −10%</td><td class="r"><b>약 2.10억</b></td><td class="r"><b>10.65억</b></td></tr>' +
       '<tr><td><b>상향</b></td><td class="r">85%</td><td class="r">기준가</td><td class="r">목표</td><td class="r">약 2.29억</td><td class="r">12.38억</td></tr></tbody></table>' +
-      '<div class="card" data-a style="margin-top:28px;padding:22px 28px"><p class="h4" style="color:var(--brick)">보수적으로 잡은 이유</p><p style="font-size:20px;line-height:1.6;margin:6px 0 0">신축 · 신규 브랜드라 첫해 실적이 없습니다. 가동률은 서울 호텔 평균 79%보다 낮은 78%, 부대 매출은 목표의 90%로 잡고 운영비에 예비비 5%를 더했습니다. 제안서의 모든 수입 수치는 이 기준입니다.</p></div></div>',
-      { cls: 'full', src: '연간 · 영업이익은 예비비 5% 차감 후 · 하방안 영업이익이 보장액에 못 미치는 차액은 벤디트가 채움' }) });
+      '<div class="card" data-a style="margin-top:28px;padding:22px 28px"><p class="h4" style="color:var(--brick)">보수적으로 잡은 이유</p><p style="font-size:20px;line-height:1.6;margin:6px 0 0">신축 · 신규 브랜드라 첫해 실적이 없습니다. 가동률은 서울 호텔 평균 79%보다 낮은 78%, 부대 매출은 목표의 90%로 잡고 매출의 5%를 예비비로 따로 뺐습니다. 오픈 첫해 가동률이 오르는 기간에도 월 보장액은 그대로 지급됩니다. 제안서의 모든 수입 수치는 이 기준입니다.</p></div></div>',
+      { cls: 'full', src: '연간 · 영업이익은 예비비(매출의 5%) 차감 후 · 하방안 영업이익이 보장액에 못 미치는 차액은 벤디트가 채움' }) });
 
   add({ id: 'pnl', act: 'a5', menu: '손익과 배분', map: false, w: ROOMV(),
     html: sheet('05 — 손익과 배분 · 보수적 기준', '영업이익 10.65억 원 중 소유주 몫 8.23억 원', null,
       '<div class="colx" style="flex:1"><p class="h4" data-a>연간 · 억 원</p>' + wf([
-        { l: '매출', v: 25.19, b: 0, t: '25.19' }, { l: '인건비<br>6명', v: 2.45, b: 22.74, t: '−2.45', c: 'neg' }, { l: '정비·린넨', v: 2.90, b: 19.84, t: '−2.90', c: 'neg' }, { l: '수도광열', v: 3.0, b: 16.84, t: '−3.00', c: 'neg' }, { l: '판매·카드 수수료<br>·기타', v: 4.93, b: 11.91, t: '−4.93', c: 'neg' }, { l: '예비비<br>5%', v: 1.26, b: 10.65, t: '−1.26', c: 'neg' },
+        { l: '매출', v: 25.19, b: 0, t: '25.19' }, { l: '인건비<br>6명', v: 2.45, b: 22.74, t: '−2.45', c: 'neg' }, { l: '정비·린넨', v: 2.90, b: 19.84, t: '−2.90', c: 'neg' }, { l: '수도광열', v: 3.0, b: 16.84, t: '−3.00', c: 'neg' }, { l: '수수료·기타', v: 4.93, b: 11.91, t: '−4.93', c: 'neg' }, { l: '예비비<br>5%', v: 1.26, b: 10.65, t: '−1.26', c: 'neg' },
         { l: '영업이익', v: 10.65, b: 0, t: '10.65', c: 'sub' }, { l: '① 월 보장<br>× 12', v: 7.2, b: 0, t: '7.20', c: 'hot' }, { l: '초과 이익', v: 3.45, b: 7.2, t: '3.45', c: 'mute' }, { l: '② 소유주<br>30%', v: 1.03, b: 7.2, t: '1.03', c: 'hot' }, { l: '운영 70%', v: 2.42, b: 8.23, t: '2.42', c: 'mute' }]) + '</div>' +
       '<div class="colx" style="width:400px;gap:20px;padding-top:40px">' + stats([stat('42.3', '%', '영업이익률 · 예비비 차감 후'), stat('8.23', '억', '소유주 연 수입 ① + ②', 'hot'), stat('77', '%', '영업이익 중 소유주 몫')], 'col sm') + '</div>',
-      { cls: 'full', src: '보수적 기준(가동률 78% · 기준가 · 부대 매출 목표의 90%) · 운영비는 벤디트 직영 호텔 실적 기준 가정 + 예비비 5% · 부가세·감가상각·재산세 제외 · 사업비는 설계 확정 후 산정(미정), 이 손익에 넣지 않음' }) });
+      { cls: 'full', src: '보수적 기준(가동률 78% · 기준가 · 부대 매출 목표의 90%) · 운영비는 벤디트 직영 호텔 실적 기준 가정 + 예비비(매출의 5%) · 부가세·감가상각·재산세 제외 · 사업비는 설계 확정 후 산정(미정), 이 손익에 넣지 않음' }) });
 
   add({ id: 'owner', act: 'a5', menu: '소유주 연 수입', map: false, w: ROOMV(),
     html: sheet('05 — 소유주 연 수입', '최저 7.2억은 근생 임대와 같고<br>보수적 기준 +14% · 상향 +22%', null,
-      '<div class="colx" style="flex:1.3;padding-top:20px">' + hbars([{ l: '<b>근생 임대</b>월 6,000만 원 · 안내 금액', v: 7.2, t: '7.2억', c: 'mute' }, { l: '<b>제안 · 하방</b>가동률 70% · 기준가 −10%', v: 7.2, t: '7.2억<small>보장</small>' }, { l: '<b>제안 · 보수적 기준</b>가동률 78%', v: 8.23, t: '8.23억<small>+14%</small>', c: 'hot' }, { l: '<b>제안 · 상향</b>가동률 85%', v: 8.75, t: '8.75억<small>+22%</small>' }], 8.75, 74) + '</div>' +
+      '<div class="colx" style="flex:1.3;padding-top:20px">' + hbars([{ l: '<b>근생 임대</b>월 6,000만 원 · 안내 금액', v: 7.2, t: '7.2억', c: 'mute' }, { l: '<b>제안 · 하방</b>가동률 70% · 기준가 −10% · 부대 매출 −20%', v: 7.2, t: '7.2억<small>보장</small>' }, { l: '<b>제안 · 보수적 기준</b>가동률 78%', v: 8.23, t: '8.23억<small>+14%</small>', c: 'hot' }, { l: '<b>제안 · 상향</b>가동률 85% · 부대 매출 목표 100%', v: 8.75, t: '8.75억<small>+22%</small>' }], 8.75, 74) + '</div>' +
       '<div class="colx" style="width:520px">' + kv([['공실', '근생은 층마다 공실 위험 · 제안은 보장액 고정'], ['지하 2개 층', '근생 임차인 찾기 어려움 · 대욕장으로 매출'], ['운영 지표', 'PMS 대시보드로 매일 확인']]) + '</div>',
       { cls: 'full', src: '연간 · 근생 임대는 보증금 운용 수익 제외' }) });
 
   add({ id: 'sens', act: 'a5', menu: '가동률 · 요금별 소유주 수입', map: false, w: ROOMV(),
     html: sheet('05 — 가동률 · 요금별 소유주 수입', '가동률 약 60%면 영업이익으로 보장액 충당<br>그 아래로 내려가도 7.2억 원은 그대로', null,
-      '<div class="colx" style="flex:1.3"><table class="t sens" data-a><thead><tr><th>가동률 \\ 요금</th><th class="c">기준가 −10%</th><th class="c">기준가</th><th class="c">기준가 +10%</th></tr></thead><tbody>' +
+      '<div class="colx" style="flex:1.3"><table class="t sens" data-a><thead><tr><th>가동률 / 요금</th><th class="c">기준가 −10%</th><th class="c">기준가</th><th class="c">기준가 +10%</th></tr></thead><tbody>' + '<tr class="be"><td><b>약 60%</b></td><td class="c">—</td><td class="c" style="background:rgba(22,24,29,.06)">7.20 <small>영업이익 = 보장액</small></td><td class="c">—</td></tr>' +
       [['65%', 7.20, 7.47, 7.92], ['70%', 7.27, 7.76, 8.25], ['75%', 7.53, 8.06, 8.58], ['78% · 보수적 기준', 7.69, 8.23, 8.78], ['80%', 7.80, 8.35, 8.91], ['85%', 8.06, 8.65, 9.24]].map(function (r, ri) {
         return '<tr><td><b>' + r[0] + '</b></td>' + r.slice(1).map(function (v, j) { var a = (v - 7.2) / (9.24 - 7.2); return '<td class="c' + (ri === 3 && j === 1 ? ' me' : '') + '" style="background:rgba(201,69,44,' + (.06 + a * .32).toFixed(2) + ')">' + v.toFixed(2) + (ri === 0 && j === 0 ? ' <small>보장</small>' : '') + '</td>'; }).join('') + '</tr>';
-      }).join('') + '<tr class="be"><td><b>약 60%</b></td><td class="c">—</td><td class="c" style="background:rgba(22,24,29,.06)">7.20 <small>영업이익 = 보장액</small></td><td class="c">—</td></tr></tbody></table></div>' +
+      }).join('') + '</tbody></table></div>' +
       '<div class="colx" style="width:470px;gap:18px">' + '<div class="card" data-a><p class="h4">표 안 최저 조합</p><div class="stat-n" style="font-size:56px">7.20<small>억</small></div><p class="muted" style="font-size:18px;margin:8px 0 0">가동률 65% · 기준가 −10% · 영업이익이 보장액에 못 미쳐도 7.2억 지급</p></div>' +
       '<div class="card ink" data-a><p class="h4">보장액</p><div class="stat-n" style="font-size:56px">7.2<small>억</small></div><p class="muted" style="font-size:18px;margin:8px 0 0">성과와 관계없이 매년 지급 · 하방안(가동률 70% · 기준가 −10% · 부대 매출 목표 −20%)에서도 7.2억</p></div></div>',
-      { cls: 'full', src: '연간 · 억 원 · 대욕장·카페 매출은 보수적 기준(목표의 90%)으로 고정 · 운영비 예비비 5% 포함 · 보장액 충당 가동률 약 60%는 기준가 기준' }) });
+      { cls: 'full', src: '연간 · 억 원 · 대욕장·카페 매출은 보수적 기준(목표의 90%)으로 고정 · 예비비(매출의 5%) 차감 · 보장액 충당 가동률 약 60%는 기준가 기준' }) });
 
   add({ id: 'ch6', act: 'a6', menu: '06 협업 구조', clear: [60, 200, 1100, 900],
     w: ROOMV({ r: 10.4, az: 218 }),
@@ -1869,7 +1916,7 @@
   add({ id: 'structure', act: 'a6', menu: '공동 운영 구조', map: false, w: ROOMV({ r: 10.4, az: 218 }),
     html: sheet('06 — 공동 운영 구조', '소유주는 건물 · 벤디트는 운영 · 플렛원은 공간', null,
       '<div class="colx" style="width:100%;gap:22px"><div style="display:flex;gap:26px;align-items:stretch">' +
-      party('OWNER', '소유주', ['건물 신축 · 숙박 시설 준공', '운영 지표 열람', '월 보장 6,000만 + 초과 이익 30%']) +
+      party('OWNER', '소유주', ['건물 신축 · 준공', '운영 지표 열람', '월 보장 6,000만 + 초과 이익 30%']) +
       '<div class="arr" data-a><span>위탁 운영</span><i></i></div>' +
       party('VENDIT', '벤디트', ['초기 운영 기획 · 상품·요금', '오픈 준비 · 인허가 운영 서류', '운영 · 판매 채널 · 시스템', '월 보장액 지급 · 월간 리포트'], 1) +
       '<div class="arr" data-a><span>설계 PM · 인테리어</span><i></i></div>' +
@@ -1901,7 +1948,7 @@
   add({ id: 'next', act: 'a6', menu: '다음 단계 · 연락처', dark: true, cls: 'dk', clear: [0, 0, 1920, 1080],
     w: ROOMV({ r: 9.8, az: 226, el: 46, night: 1, glow: .6, shx: .3, shy: -.04 }),
     html: '<div class="veil dk"></div><div class="panel halo" style="width:920px">' + head('06 — 다음 단계', '건축 도면을 공유해 주시면<br>2주 안에 수정 제안서') +
-      '<div class="nx">' + [['01 · 즉시', '도면 수령', '건축 계획 도면 · 도로 폭 · 구조', '배치 기준 확정'], ['02 · 수령 후 2주', '배치 확정', '판매 단위 · 매출 재산정', '수정 제안서'], ['03 · 배치 확정 후', '조건 협의', '보장액 · 배분 · 기간', '운영 계약안'], ['04 · 합의 즉시', '설계 착수', '플렛원 설계 PM 합류', '설계 일정표']].map(function (s) { return '<div data-a><small>' + s[0] + '</small><b>' + s[1] + '</b><span>' + s[2] + '</span><em>→ ' + s[3] + '</em></div>'; }).join('') + '</div>' +
+      '<div class="nx">' + [['01 · 즉시', '도면 수령', '건축 계획 도면 · 도로 폭 · 구조', '배치 기준 확정'], ['02 · 수령 후 2주', '배치 확정', '실 수 · 매출 재산정', '수정 제안서'], ['03 · 배치 확정 후', '조건 협의', '보장액 · 배분 · 기간', '운영 계약안'], ['04 · 합의 즉시', '설계 착수', '플렛원 설계 PM 합류', '설계 일정표']].map(function (s) { return '<div data-a><small>' + s[0] + '</small><b>' + s[1] + '</b><span>' + s[2] + '</span><em>→ ' + s[3] + '</em></div>'; }).join('') + '</div>' +
       '<div class="nx-sum" data-a><span>제안 요지</span><b>월 6,000만 원 보장 + 초과 이익 30%</b><b class="big">연 8.23억 원<small style="display:block;font-size:17px;font-weight:500;opacity:.7;margin-top:6px">보수적 기준 · 상향 시 8.75억</small></b></div></div>' +
       '<div class="contact" data-a><div><small>VENDIT</small><span class="big">천명아 팀장</span></div><div><small>MAIL</small><span>tino@vendit.co.kr</span></div><div><small>PHONE</small><span>010-6803-5442</span></div><div><small>PARTNER</small><span>플렛원 · FLAT ONE</span></div></div>' });
 })();
