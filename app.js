@@ -1044,10 +1044,10 @@
         for (var su = 0; su < 13; su++) inner.rect(SUNK[0] + 1.55 + su * .33, SUNK[3] - 2.0, .33, .92, (su + 1) * h / 13 - .18, .18, '#d9d4ca');
         inner.box(SUNK[0] + 1.55, SUNK[3] - 2.04, SUNK[0] + 1.55 + 13 * .33, SUNK[3] - 2.0, 0, h, '#4a4844'); 
       } else {
-        // B2 · men: lockers, showers, baths, sauna, rest; the court is theirs (open-air rest); filtration + boilers south
+        // B2 · men: lockers, showers, baths, sauna, rest; the light well beside them (shared egress); filtration + boilers south
         plate(inner, 3.76, 3.2, 16.2 - 3.76, SUNK[1] - 3.2, tint); plate(inner, 3.76, SUNK[1], SUNK[0] - 3.76, SUNK[3] - SUNK[1], tint);
         plate(inner, 3.76, 3.2, 5.24, 3.8, dry); plate(inner, LX1, 0, 16.2 - LX1, 3.2, Z.plant);
-        plate(inner, SUNK[0], SUNK[1], SUNK[2] - SUNK[0], SUNK[3] - SUNK[1], '#c9a77c');
+        plate(inner, SUNK[0], SUNK[1], SUNK[2] - SUNK[0], SUNK[3] - SUNK[1], '#bdb9b0');   // light-well floor: stone, drained
         inner.rect(0, 7.5, 3.76, BAS[3] - 7.5, 0, hw, '#bdbab3');                                   // fire water tank (drawing)
         for (var wc = 0; wc < 2; wc++) { var wy = 3.3 + wc * 2.05; inner.rect(.3, wy + .4, .45, .6, 0, .45, '#ffffff'); inner.rect(2.6, wy + .3, .5, .5, 0, .85, '#ffffff'); wally(inner, wy + 1.98, 0, 3.76, hw); }
         wallx(inner, 3.76, 3.2, 7.5, hw); wally(inner, 3.2, LX1, 16.2, hw, '#cfcbc4');
@@ -1057,7 +1057,7 @@
         pool(inner, water, 10.4, 5.0, 3.8, 3.2); pool(inner, water, 14.6, 5.0, 1.4, 2.4);
         sauna(inner, light, 3.9, 10.3, 2.9, 3.3, 2.4, false);
         for (var lm = 0; lm < 3; lm++) lounger(inner, 7.1 + lm * .95, 10.5);
-        // court: deck, loungers, glazing to the bath, the stair up
+        // light well: wall + frosted glass to the bath, the shared egress stair up
         inner.box(SUNK[0], SUNK[1] - .08, SUNK[2], SUNK[1] + .08, 0, 1.3, '#e2ddd3'); inner.box(SUNK[0] - .08, SUNK[1], SUNK[0] + .08, SUNK[3] - 1.2, 0, 1.3, '#e2ddd3');
         glass.box(SUNK[0], SUNK[1] - .03, SUNK[2], SUNK[1] + .03, 1.3, hw, '#c7d4d8', { edge: false }); glass.box(SUNK[0] - .03, SUNK[1], SUNK[0] + .03, SUNK[3] - 1.2, 1.3, hw, '#c7d4d8', { edge: false });
         inner.box(SUNK[0] - .08, SUNK[3] - 1.2, SUNK[0] + .08, SUNK[3], 2.2, hw, '#e2ddd3'); inner.rect(SUNK[0] - .1, SUNK[3] - 1.1, .2, 1.0, 0, 2.2, '#6e2430');   // fire door to the stair
@@ -1365,7 +1365,7 @@
     // B1
     zt(1, 11.3, 5.2, 1.0, '온탕', '', 'w', 3); zt(1, 14.9, 4.4, 1.0, '열탕', '', 'w', 6); zt(1, 14.6, 6.9, 1.0, '냉탕', '', 'w', 6);
     zt(1, 1.7, 12.0, 2.8, '건식 사우나', '', 'w', 5); zt(1, 10.5, .7, 1.4, '좌식 샤워', '20석', 'w', 4); zt(1, 3.6, 5.2, 2.2, '탈의 · 파우더', '라커 약 60', 'w', 4);
-    zt(1, 6.6, 11.5, 1.4, '휴게', '선큰 쪽 반투명 유리', 'w', 7); zt(1, 19.8, 6.6, 1.8, '기계식 주차', '카리프트 · 순환식', 'c', 5); zt(1, 10.6, 12.6, 2.6, '선큰 계단', '2차 피난', 'c', 9); zt(1, 1.6, 1.4, 2.8, '계단 · 승강기', '', 'c', 12);
+    zt(1, 6.6, 11.5, 1.4, '휴게', '선큰 쪽 반투명 유리', 'w', 7); zt(1, 1.5, 8.7, 2.2, '화장실', '3칸', 'w', 8); zt(1, 19.8, 6.6, 1.8, '기계식 주차', '카리프트 · 순환식', 'c', 5); zt(1, 10.6, 12.6, 2.6, '선큰 계단', '2차 피난', 'c', 9); zt(1, 1.6, 1.4, 2.8, '계단 · 승강기', '', 'c', 12);
     // B2
     zt(0, 12.3, 6.6, 1.0, '온탕', '', 'm', 3); zt(0, 15.3, 6.2, 1.0, '냉탕', '', 'm', 7); zt(0, 5.3, 11.9, 2.8, '사우나', '', 'm', 5); zt(0, 12.4, 3.8, 1.4, '좌식 샤워', '11석', 'm', 4);
     zt(0, 6.0, 5.0, 2.0, '탈의실', '라커 약 40', 'm', 4); zt(0, 13.1, 11.4, 1.2, '선큰', '채광 · 공용 피난', 'c', 4); zt(0, 11.5, 1.6, 2.4, '기계실', '여과 · 보일러', 'c', 2);
@@ -1697,7 +1697,7 @@
     var M = 18;
     return '<div class="gt"><div class="gt-ax">' + [0, 3, 6, 9, 12, 15, 18].map(function (m) { return '<span style="left:' + (m / M * 100) + '%">M' + m + '</span>'; }).join('') + '</div>' + rows.map(function (r) {
       return '<div class="gt-r" data-a><div class="gt-l"><b>' + r[0] + '</b><small>' + r[3] + '</small></div><div class="gt-t">' + (r[1] === r[2] ? '<i class="gt-m ' + (r[4] || '') + '" style="left:' + (r[1] / M * 100) + '%"></i>' + (r[5] ? '<i class="gt-m ghost" style="left:' + (r[5] / M * 100) + '%"></i><em class="gt-gl" style="left:' + (r[5] / M * 100) + '%">지연 시 M' + r[5] + '</em>' : '') : '<i class="gt-x ' + (r[4] || '') + '" data-w style="left:' + (r[1] / M * 100) + '%;width:' + ((r[2] - r[1]) / M * 100) + '%"></i>') + '</div></div>';
-    }).join('') + '<i class="gt-now" style="left:calc(260px + (100% - 260px) * ' + (15 / M) + ')"></i></div>';
+    }).join('') + '</div>';
   }
 
   add({ id: 'cover', act: 'a0', menu: '표지', osm: true, clear: [40, 380, 1400, 1010],
@@ -1706,9 +1706,9 @@
 
   add({ id: 'summary', act: 'a0', menu: '요약', clear: [0, 0, 1300, 1080],
     w: MAPS,
-    html: sheet('00 — 요약', '운영은 벤디트, 설계 PM·인테리어는 플렛원<br>보수적으로 잡아도 소유주 연 8.50억 원', '근린생활시설로 임대할 때 예상 월세 6,000만 원을 그대로 보장하고, 그 위의 이익을 나눕니다. 건축 도면(2026. 11)에 맞춘 130실, 가동률을 서울 평균보다 낮게 잡은 보수적 기준에서 연 8.50억 원(보장 7.2억 + 배분 1.30억)입니다.',
-      '<div class="colx" style="width:610px">' + stats([stat('28.5', '억 원', '연 매출 · 부가세 제외 · 보수적'), stat('11.54', '억 원', '연 영업이익 · 보수적 기준'), stat('6,000', '만 원', '소유주 월 보장액'), stat('8.50', '억 원', '소유주 연 수입', 'hot')], 'sm g2') +
-      '<div style="margin-top:44px"><p class="h4" data-a>소유주 연 수입 · 억 원</p>' + hbars([{ l: '근생 임대', v: 7.2, t: '7.2', c: 'mute' }, { l: '제안 · 하방', v: 7.29, t: '7.29<small>+1%</small>' }, { l: '제안 · 보수적 기준', v: 8.50, t: '8.50<small>+18%</small>', c: 'hot' }, { l: '제안 · 상향', v: 9.07, t: '9.07<small>+26%</small>' }], 9.07, 72) + '</div></div>' +
+    html: sheet('00 — 요약', '운영은 벤디트, 설계 PM·인테리어는 플렛원<br>보수적으로 잡아도 소유주 연 8.35억 원', '근생 임대 시 예상 월세 6,000만 원을 그대로 보장하고 그 위 이익을 나눕니다. 도면 기준 130실, 캡슐 실당 매출을 직영 실적의 55%로 낮춘 보수적 기준에서 연 8.35억 원(보장 7.2억 + 배분 1.15억)입니다.',
+      '<div class="colx" style="width:610px">' + stats([stat('28.54', '억 원', '연 매출 · 부가세 제외 · 보수적'), stat('11.05', '억 원', '연 영업이익 · 보수적 기준'), stat('6,000', '만 원', '소유주 월 보장액'), stat('8.35', '억 원', '소유주 연 수입', 'hot')], 'sm g2') +
+      '<div style="margin-top:44px"><p class="h4" data-a>소유주 연 수입 · 억 원</p>' + hbars([{ l: '근생 임대', v: 7.2, t: '7.2', c: 'mute' }, { l: '제안 · 하방', v: 7.2, t: '7.20<small>보장</small>' }, { l: '제안 · 보수적 기준', v: 8.35, t: '8.35<small>+16%</small>', c: 'hot' }, { l: '제안 · 상향', v: 8.91, t: '8.91<small>+24%</small>' }], 8.91, 72) + '</div></div>' +
       '<div class="colx" style="width:540px">' + kv([['구성', '지하 2개 층 대욕장 · 1층 카페 겸 프런트 · 2~5층 캡슐 96 · 캐빈 24 · 6~7층 객실 10'], ['운영', '벤디트 · 셀프 체크인 · 성별 층 카드키 · 원격 관제'], ['설계·인테리어', '플렛원 · 설계 PM · 캡슐 모듈 · 가구'], ['인허가', '숙박(호스텔업) 가능 여부를 관할 구청과 먼저 확인 · 제3종일반주거 · 도면 용도 근린생활시설'], ['수익 구조', '월 보장액 우선 지급 + 초과 이익 30% 배분 · 운영 수수료 없음']], 'tight') + '</div>',
       { cls: 'narrow', bs: 'top:360px', src: '건축 도면(2026. 11) 기준 배치 · 보수적 가정(가동률 78% · 부대 매출 목표의 90% · 부가세 제외 · 매출의 5% 예비비 차감) · 모든 수치는 숙박업 인허가를 전제로 함 · 사업비는 설계 확정 후 산정(미정)' }) });
 
@@ -1720,7 +1720,7 @@
         ['02 · 1~3개월', '설계 반영', '숙박시설로 설계 변경 · 대욕장·객실 층 상세 · 인허가 협의<br><b>담당</b> 플렛원 · 벤디트<br><b>결과</b> 실시설계 반영안'],
         ['03 · 약 12개월', '공사', '신축 공사<br><b>담당</b> 소유주 · 시공사<br><b>결과</b> 준공<br><span class="muted">캡슐·캐빈 모듈 제작은 플렛원이 별도 병행</span>'],
         ['04 · 준공 즉시', '오픈 · 운영', '시스템 설치 · 판매 채널 사전 오픈 · 채용·교육<br><b>담당</b> 벤디트<br><b>결과</b> 첫 달부터 보장액']], 0) + '</div>',
-      { cls: 'top', src: '건축 도면(2026. 11)의 계단 · 승강기 · 기계식 주차 위치는 그대로 두고, 칸막이와 실 배치만 새로 그렸습니다' }) });
+      { cls: 'top', src: '건축 도면(2026. 11)의 계단 · 승강기 · 기계식 주차 위치는 그대로 두고, 칸막이와 실 배치를 새로 그렸습니다 · B1→B2 내부 계단 폐쇄, 6층 화장실은 린넨실로 전용 제안' }) });
 
   add({ id: 'ch1', act: 'a1', menu: '01 입지와 시장', osm: true, clear: [60, 200, 1100, 900],
     w: Object.assign({}, MAPG, { r: 6000, el: 60, rise: .35, shx: .2 }),
@@ -1741,7 +1741,7 @@
 
   add({ id: 'pricing', act: 'a1', menu: '주변 요금', map: false,
     w: { t: [-120, 0, 160], r: 1350, el: 44, az: 40, rise: 1, rail: 1, st: 1, pin: 1, shx: .18 },
-    html: sheet('01 — 주변 요금', '캡슐 65,000원은 강남 캡슐 요금대의 하단', '캐빈 90,000원은 인근 캐빈(5.6~8.1만 원)보다 높습니다. 창 · 2.1m 천장 · 잠금문이 있는 1.9 × 2.5m 1인실 기준이며, 캐빈을 63,000원으로 낮춰도 소유주 연 8.07억 원입니다. 객실 130,000원은 욕실이 있는 9.4㎡ 기준입니다.',
+    html: sheet('01 — 주변 요금', '캡슐 65,000원은 호텔 앳 강남 실제 요금대(6~16.5만 원)의 하단', '캐빈 90,000원은 인근 캐빈(5.6~8.1만 원)보다 높습니다. 창 · 2.1m 천장 · 잠금문이 있는 1.9 × 2.5m 1인실 기준이며, 캐빈을 63,000원으로 낮춰도 소유주 연 7.93억 원입니다. 객실 130,000원은 욕실이 있는 9.4㎡ 기준입니다.',
       '<div class="colx" style="flex:1.45"><p class="h4" data-a>숙박 · 1박 1인 · 천 원</p><div class="rgs"><div class="rg-ax">' + [0, 20, 40, 60, 80, 100, 120, 140, 160, 180].map(function (v) { return '<span style="left:' + (v / 180 * 100) + '%">' + v + '</span>'; }).join('') + '</div>' +
       range('호텔 앳 강남 · 남성 캡슐', 60, 110, 0, '60~110') + range('호텔 앳 강남 · 여성 캡슐', 65, 165, 0, '65~165') + range('몽헤브 캐빈즈 강남 · 캐빈', 56, 59, 0, '56~59') + range('고유인&캐빈즈 선릉 · 여성', 80, 82, 0, '평균 81') +
       range('본 건 · 캡슐', 64, 66, 1, '65') + range('본 건 · 캐빈', 89, 91, 1, '90') + range('본 건 · 객실', 129, 131, 1, '130') + '</div></div>' +
@@ -1750,7 +1750,7 @@
 
   add({ id: 'benchmark', act: 'a1', menu: '사우나 + 캡슐 사례', map: false,
     w: { t: [-120, 0, 160], r: 1350, el: 44, az: 40, rise: 1, rail: 1, st: 1, pin: 1, shx: .18 },
-    html: sheet('01 — 사우나 결합 숙박 사례', '도쿄 · 나고야는 숙박에 사우나를 결합<br>서울에서는 벤디트가 캡슐 운영 중', null,
+    html: sheet('01 — 사우나 결합 숙박 사례', '도쿄 · 나고야는 숙박에 사우나를 결합<br>서울에서는 벤디트가 신논현에서 캡슐 호텔 직영', null,
       '<div style="display:flex;gap:22px;width:100%;flex-direction:column"><div style="display:flex;gap:22px">' +
       bm('도시(℃) 에비스', '도쿄', '162', '캡슐', '남 102 · 여 60 캡슐 · 사우나 단독 이용 가능', '성별 층 분리 · 외부 이용권') +
       bm('사우나&캡슐 홋쿠오(北欧)', '도쿄 우에노', '198', '실', '사우나 · 노천탕 · 남성 전용 · 나이트 플랜', '심야 이용 상품') +
@@ -1816,7 +1816,7 @@
     w: EXP({ ftag: 0, dev: 1, shx: .2 }),
     html: sheet('03 — 호텔 앳 강남', '36실 캡슐 호텔을 현장 2명으로 운영', null,
       '<div class="colx" style="flex:1.15">' + photo('gangnam_capsule.jpg', '2단 캡슐 · 서울 신논현', 'height:560px') + '</div>' +
-      '<div class="colx" style="width:430px">' + stats([stat('36', '실', '캡슐 · 2026. 3 개관'), stat('2', '명', '현장 인력', 'hot'), stat('9,000', '만 원', '월 매출 (약)'), stat('9.6', '', '평점 · 10점 만점')], 'col sm') + '</div>' +
+      '<div class="colx" style="width:430px">' + stats([stat('36', '실', '캡슐 · 2026. 3 개관'), stat('2', '명', '현장 인력', 'hot'), stat('9,000', '만 원', '월 숙박 매출 (약) · 부가세 제외'), stat('9.6', '', '평점 · 10점 만점')], 'col sm') + '</div>' +
       '<div class="colx" style="width:430px;gap:16px">' + photo('gangnam_cafe.jpg', '카페 카운터 겸 프런트', 'height:250px') + '<div class="card" data-a><p class="h4">본 건 적용</p>' + kv([['캡슐 규격', '1.2 × 1.1 × 2.2m · 2단'], ['프런트', '카페 카운터 겸임'], ['체크인', '키오스크 · 전자 등록카드']], 'tight') + '</div></div>',
       { cls: 'full', src: '벤디트 직영 · 플렛원 설계·시공 · 자료: 벤디트 결산(2026) · 여기어때(2026. 8)' }) });
 
@@ -1844,12 +1844,12 @@
   add({ id: 'journey', act: 'a3', menu: '게스트 여정', clear: [0, 640, 1920, 1080],
     w: focus(2, { path: 1, az: -38, el: 34, r: 75, t: [7.6, .8, 4.6], shx: 0, shy: .12, zt: 0, dev: 1, seq: { path: [.4, 3.6, 'none'] } }),
     html: '<div class="veil bot"></div><div class="panel halo" style="top:120px;width:1300px">' + head('03 — 게스트 여정', '도착 전 등록 · 키오스크 1분 체크인') + '</div>' +
-      '<div style="position:absolute;left:84px;right:84px;bottom:108px">' + steps([['01', '예약', '자동 수집 · 배정'], ['02', '도착 전', '신분 · 서명 사전 등록'], ['03', '체크인', 'QR · 키오스크 약 1분'], ['04', '입장', '신발장 · 게이트 · 층 카드키'], ['05', '대욕장', '같은 키로 욕장 · 라커'], ['06', '체크아웃', '자동 정산 · 청소 배정']], 2) + '</div>' });
+      '<div style="position:absolute;left:84px;right:84px;bottom:108px">' + steps([['01', '예약', '자동 수집 · 배정'], ['02', '도착 전', '신분 · 서명 사전 등록'], ['03', '체크인', 'QR · 키오스크 약 1분'], ['04', '입장', '게이트 · 층 카드키 · 성별 층'], ['05', '대욕장', '같은 키로 욕장 · 라커'], ['06', '체크아웃', '자동 정산 · 청소 배정']], 2) + '</div>' });
 
   add({ id: 'staffing', act: 'a3', menu: '운영 인력', map: false,
     w: focus(2, { path: 1, az: -38, el: 34, r: 75, t: [7.6, .8, 4.6], shx: 0, shy: .12, zt: 0, dev: 1 }),
     html: sheet('03 — 운영 인력', '현장 6명이 130실을 운영', null,
-      '<div class="colx" style="width:600px">' + stats([stat('6', '명', '현장 직원 · 교대 포함', 'hot'), stat('2', '개 직무', '카페·프런트 · 객실·대욕장')], 'sm') +
+      '<div class="colx" style="width:600px">' + stats([stat('6', '명', '현장 직원 · 교대 포함', 'hot'), stat('168', '시간', '주당 프런트 상시 운영')], 'sm') +
       '<table class="t" data-a style="margin-top:36px"><thead><tr><th>역할</th><th class="r">인원</th><th>비고</th></tr></thead><tbody><tr><td style="white-space:nowrap"><b>카페 · 프런트</b></td><td class="r"><b>4</b></td><td>상시 1명 · 야간 교대</td></tr><tr><td><b>객실 · 대욕장</b></td><td class="r"><b>2</b></td><td>대욕장 관리 겸임 · 정비·린넨 외주</td></tr></tbody></table></div>' +
       '<div class="colx" style="flex:1"><p class="h4" data-a>현장 1명당 실 수 · 직영 호텔 중 3곳</p>' + hbars([{ l: '<b>호텔 앳 강남</b>36실 2명', v: 18, t: '18' }, { l: '<b>송담 호텔</b>49실 3명', v: 16, t: '16', c: 'mute' }, { l: '<b>더 아르코</b>49실 8명', v: 6, t: '6', c: 'mute' }, { l: '<b>본 건</b>130실 6명', v: 21.7, t: '22', c: 'hot' }], 21.7, 78) + '</div>',
       { bs: 'align-items:flex-start;top:330px', cls: 'full', src: '호텔 앳 강남 · 카페 카운터 겸 프런트 운영 방식 적용 · 카페·프런트 4명 × 주 42시간 = 프런트 상시 1명(주 168시간) · 카페 피크 2명째는 객실 인력 지원 · 야간은 원격 관제 병행 · 객실 정비·린넨과 대욕장 청소·점검은 성별 외주 인력으로 운영비에 반영' }) });
@@ -1861,7 +1861,7 @@
   add({ id: 'facade', act: 'a4', menu: '외관 방향', dark: true, cls: 'dk', clear: CLR,
     w: { t: [8.4, 10.2, 2.2], r: 65, el: 7, az: -36, fov: 34, rise: 1, dig: 1, skin: 1, night: .85, glow: .35, shx: .22, shy: .02, ctx: 1, seq: { skin: [0, 2.6, 'power2.out'], night: [.8, 2.2] } },
     html: '<div class="veil dk"></div><div class="panel halo">' + head('04 — 외관 방향', '화강석과 금속 프레임<br>깊은 창이 층마다 반복', '도면의 마감(화강석 · 금속패널)을 따라, 캐빈과 객실마다 금속 프레임의 깊은 창 하나를 둡니다. 두 도로가 만나는 모퉁이에 버건디 세로 사인을 세웁니다.') +
-      bul(['1층 카페가 8m 도로 쪽으로 열려 외부 손님을 받음', '투숙객 입구는 6m 도로 쪽 · 차량은 동측 필로티로 카리프트까지', '6 · 7층은 북측으로 물러나 위가 가벼워 보이는 단면']) +
+      bul(['1층 카페가 8m 도로 쪽으로 열려 외부 손님을 받음', '투숙객 입구는 6m 도로 쪽 · 차량은 동측 필로티로 카리프트까지', '6 · 7층은 도면대로 북측으로 물러난 계단형 단면']) +
       src('외관 스터디 · 도면 마감 기준 · 패널 분할과 색은 설계 단계에서 확정') + '</div>' });
 
   add({ id: 'section', act: 'a4', menu: '단면', clear: CLR,
@@ -1874,7 +1874,7 @@
     w: focus(1),
     html: panel(head('04 — 여성 대욕장 · B1', '탈의 · 파우더에서 바로<br>샤워 20석과 탕 세 개로', '여성 카드키로만 입장 · 기계식 주차는 방화벽 너머로 분리 · 선큰 쪽은 반투명 유리로 빛만 들임') +
       stats([stat('180.8', '㎡', '전용 면적 (도면)'), stat('20', '석', '좌식 샤워', 'hot')], 'sm') +
-      kv([['탕', '온탕 · 열탕 · 냉탕 · 건식 사우나'], ['탈의 · 파우더', '라커 약 60 · 파우더 6석'], ['피난', '코어 계단 + 선큰 계단 · 2방향']], 'tight') +
+      kv([['탕', '온탕 · 열탕 · 냉탕 · 건식 사우나'], ['탈의 · 파우더', '라커 약 60 · 파우더 6석 · 화장실 3칸'], ['피난', '코어 계단 + 선큰 계단 · 2방향']], 'tight') +
       src('도면 기준 배치 제안 · 방수 · 배수 · 탕 하중은 설계 단계 확정')) });
 
   add({ id: 'sunk', act: 'a4', menu: '선큰 단면', clear: CLR,
@@ -1917,7 +1917,7 @@
     html: panel(head('04 — 객실 · 6·7F', '남향 객실 10실<br>6층은 테라스 라운지') +
       stats([stat('10', '실', '6층 5 · 7층 5'), stat('9.4', '㎡', '객실', 'hot'), stat('57', '㎡', '6층 테라스 (약)')], 'sm') +
       bul(['벤디트 · 플렛원 기준 모듈 2.4 × 3.9m', '창가 가로 침대 · 욕실 · 시스템 수납 벽', '5층 지붕을 투숙객 테라스로 · 대욕장은 성별에 따라 B1 · B2']) +
-      src('도면 6층 19.6 × 6.4m · 7층 19.6 × 5.3m 기준 배치 제안')) });
+      src('도면 6층 19.6 × 6.4m · 7층 19.6 × 5.3m 기준 배치 제안 · 도면 6층 화장실 2곳은 린넨실로 전용')) });
 
   add({ id: 'units', act: 'a4', menu: '캡슐 · 캐빈', clear: CLR,
     w: { show: 1, cdim: 1, t: [4.4, 40 + 1.0, 1.0], r: 21, el: 24, az: -24, fov: 32, shx: .22, dig: 1, ctx: 1, sun: 1 },
@@ -1946,7 +1946,7 @@
   add({ id: 'ch5', act: 'a5', menu: '05 수익', clear: [60, 200, 1100, 900],
     w: ROOMV(),
     html: chap('05', '수익', [['A', '판매 구성과 요금'], ['B', '연 매출'], ['C', '손익과 배분'], ['D', '소유주 연 수입'], ['E', '가동률 · 요금별']]) +
-      '<div class="card ink" data-a style="position:absolute;right:96px;bottom:130px;width:500px"><p class="h4">소유주 연 수입 · 보수적 기준</p><div class="stat-n" style="font-size:92px;color:#ff8a6c" data-n="8.50">8.50<small>억 원</small></div><div style="display:flex;gap:30px;margin-top:16px;font-size:19px"><span><span class="muted">월 보장 × 12</span><br><b style="font-size:26px">7.2억</b></span><span><span class="muted">초과 이익 30%</span><br><b style="font-size:26px">1.30억</b></span><span><span class="muted">근생 임대 대비</span><br><b style="font-size:26px">+18%</b></span></div></div>' });
+      '<div class="card ink" data-a style="position:absolute;right:96px;bottom:130px;width:500px"><p class="h4">소유주 연 수입 · 보수적 기준</p><div class="stat-n" style="font-size:92px;color:#ff8a6c" data-n="8.35">8.35<small>억 원</small></div><div style="display:flex;gap:30px;margin-top:16px;font-size:19px"><span><span class="muted">월 보장 × 12</span><br><b style="font-size:26px">7.2억</b></span><span><span class="muted">초과 이익 30%</span><br><b style="font-size:26px">1.15억</b></span><span><span class="muted">근생 임대 대비</span><br><b style="font-size:26px">+16%</b></span></div></div>' });
 
   add({ id: 'inventory', act: 'a5', menu: '판매 구성과 요금', map: false, w: ROOMV(),
     html: sheet('05 — 판매 구성과 요금 · 보수적 기준', '캡슐 1실 일 매출 4.6만 원 · 호텔 앳 강남 실적의 55%', null,
@@ -1956,41 +1956,41 @@
       '<tr><td><b>대욕장 외부 이용</b></td><td class="r">일 36명</td><td class="r">15,000원</td><td></td><td class="r"><b>179</b></td><td><i class="ibar b" data-w style="width:' + (179 / 1615 * 100) + '%"></i><span class="muted" style="margin-left:12px">6.3%</span></td></tr>' +
       '<tr><td><b>카페</b></td><td></td><td class="r">일 49.5만 원</td><td></td><td class="r"><b>164</b></td><td><i class="ibar b" data-w style="width:' + (164 / 1615 * 100) + '%"></i><span class="muted" style="margin-left:12px">5.7%</span></td></tr>' +
       '<tr class="tot"><td>합계</td><td></td><td></td><td></td><td class="r" style="font-size:30px;color:var(--brick)">2,854</td><td></td></tr></tbody></table>',
-      { cls: 'full', src: '보수적 가정 · 가동률 78%는 서울 호텔 평균 79%보다 낮게 · 대욕장·카페는 목표(일 40명 · 55만 원)의 90% · 요금은 부가세 포함 소비자가 · 매출은 부가세 제외 · 4.6만 = 65,000원 × 78% ÷ 1.1 · 8.3만 = 호텔 앳 강남 숙박 매출 월 약 9,000만 원 ÷ 36실 ÷ 30일 · 백만 원 · 합계는 반올림 전 값' }) });
+      { cls: 'full', src: '보수적 가정 · 가동률 78%는 서울 호텔 평균(79%) 수준 · 대욕장·카페는 목표(일 40명 · 55만 원)의 90% · 요금은 부가세 포함 소비자가 · 매출은 부가세 제외 · 4.6만 = 65,000원 × 78% ÷ 1.1 · 8.3만 = 호텔 앳 강남 숙박 매출 월 약 9,000만 원(부가세 제외) ÷ 36실 ÷ 30일 · 백만 원 · 합계는 반올림 전 값' }) });
 
   add({ id: 'revenue', act: 'a5', menu: '연 매출', map: false, w: ROOMV(),
-    html: sheet('05 — 연 매출', '보수적 기준 연 매출 28.5억 원<br>영업이익 11.54억 원', null,
+    html: sheet('05 — 연 매출', '보수적 기준 연 매출 28.54억 원<br>영업이익 11.05억 원', null,
       '<div class="colx" style="width:560px"><div class="stks">' + stack('하방', 20.28, 1.59, 1.46, '23.3억') + stack('보수적 기준', 25.11, 1.79, 1.64, '28.5억', 1) + stack('상향', 27.36, 1.99, 1.82, '31.2억') + '</div>' + leg([['숙박', 'var(--ink)'], ['대욕장 외부 이용', 'var(--bath)'], ['카페', '#c9c5bc']]) + '</div>' +
       '<div class="colx" style="flex:1;padding-top:40px"><table class="t" data-a><thead><tr><th>안</th><th class="r">가동률</th><th class="r">요금</th><th class="r">대욕장 · 카페</th><th class="r">월평균 매출</th><th class="r">연 영업이익</th></tr></thead><tbody>' +
-      '<tr><td><b>하방</b></td><td class="r">70%</td><td class="r">기준가 −10%</td><td class="r">목표 −20%</td><td class="r">약 1.94억</td><td class="r">7.50억</td></tr>' +
-      '<tr class="hi"><td><b>보수적 기준</b></td><td class="r">78%</td><td class="r">기준가</td><td class="r">목표 −10%</td><td class="r"><b>약 2.38억</b></td><td class="r"><b>11.54억</b></td></tr>' +
-      '<tr><td><b>상향</b></td><td class="r">85%</td><td class="r">기준가</td><td class="r">목표</td><td class="r">약 2.60억</td><td class="r">13.44억</td></tr></tbody></table>' +
-      '<div class="card" data-a style="margin-top:28px;padding:22px 28px"><p class="h4" style="color:var(--brick)">보수적으로 잡은 이유</p><p style="font-size:20px;line-height:1.6;margin:6px 0 0">신축 · 신규 브랜드라 첫해 실적이 없습니다. 실 수는 건축 도면 기준 130실, 캡슐 실당 매출은 호텔 앳 강남 실적의 55%로 잡고 부가세를 뺐습니다. 가동률은 서울 호텔 평균 79%보다 낮은 78%, 부대 매출은 목표의 90%로 잡고 매출의 5%를 예비비로 따로 뺐습니다. 오픈 첫해 가동률이 오르는 기간에도 월 보장액은 그대로 지급됩니다. 제안서의 모든 수입 수치는 이 기준입니다.</p></div></div>',
+      '<tr><td><b>하방</b></td><td class="r">70%</td><td class="r">기준가 −10%</td><td class="r">목표 −20%</td><td class="r">약 1.94억</td><td class="r">7.06억</td></tr>' +
+      '<tr class="hi"><td><b>보수적 기준</b></td><td class="r">78%</td><td class="r">기준가</td><td class="r">목표 −10%</td><td class="r"><b>약 2.38억</b></td><td class="r"><b>11.05억</b></td></tr>' +
+      '<tr><td><b>상향</b></td><td class="r">85%</td><td class="r">기준가</td><td class="r">목표</td><td class="r">약 2.60억</td><td class="r">12.89억</td></tr></tbody></table>' +
+      '<div class="card" data-a style="margin-top:28px;padding:22px 28px"><p class="h4" style="color:var(--brick)">보수적으로 잡은 이유</p><p style="font-size:20px;line-height:1.6;margin:6px 0 0">신축 · 신규 브랜드라 첫해 실적이 없습니다. 캡슐 실당 매출은 호텔 앳 강남 실적의 55%로 낮추고 부가세를 뺐습니다. 가동률은 서울 호텔 평균(79%) 수준인 78%, 부대 매출은 목표의 90%로 잡고 매출의 5%를 예비비로 따로 뺐습니다. 오픈 첫해 가동률이 오르는 기간에도 월 보장액은 그대로 지급됩니다. 제안서의 모든 수입 수치는 이 기준입니다.</p></div></div>',
       { cls: 'full', src: '연간 · 영업이익은 예비비(매출의 5%) 차감 후 · 영업이익이 보장액에 못 미치는 해에는 차액을 벤디트가 채움' }) });
 
   add({ id: 'pnl', act: 'a5', menu: '손익과 배분', map: false, w: ROOMV(),
-    html: sheet('05 — 손익과 배분 · 보수적 기준', '영업이익 11.54억 원 중 소유주 몫 8.50억 원', null,
+    html: sheet('05 — 손익과 배분 · 보수적 기준', '영업이익 11.05억 원 중 소유주 몫 8.35억 원', null,
       '<div class="colx" style="flex:1"><p class="h4" data-a>연간 · 억 원</p>' + wf([
-        { l: '매출<br>부가세 제외', v: 28.54, b: 0, t: '28.54' }, { l: '인건비<br>6명', v: 2.45, b: 26.09, t: '−2.45', c: 'neg' }, { l: '정비·린넨', v: 3.77, b: 22.32, t: '−3.77', c: 'neg' }, { l: '수도광열', v: 3.40, b: 18.92, t: '−3.40', c: 'neg' }, { l: '판매 수수료<br>10%', v: 2.85, b: 16.07, t: '−2.85', c: 'neg' }, { l: '기타 고정비<br>수선 포함', v: 3.10, b: 12.97, t: '−3.10', c: 'neg' }, { l: '예비비<br>5%', v: 1.43, b: 11.54, t: '−1.43', c: 'neg' },
-        { l: '영업이익', v: 11.54, b: 0, t: '11.54', c: 'sub' }, { l: '① 월 보장<br>× 12', v: 7.2, b: 0, t: '7.20', c: 'hot' }, { l: '초과 이익', v: 4.34, b: 7.2, t: '4.34', c: 'mute' }, { l: '② 소유주<br>30%', v: 1.30, b: 7.2, t: '1.30', c: 'hot' }, { l: '운영 70%', v: 3.04, b: 8.50, t: '3.04', c: 'mute' }]) + '</div>' +
-      '<div class="colx" style="width:400px;gap:20px;padding-top:40px">' + stats([stat('40.4', '%', '영업이익률 · 예비비 차감 후'), stat('8.50', '억', '소유주 연 수입 ① + ②', 'hot'), stat('74', '%', '영업이익 중 소유주 몫')], 'col sm') + '</div>',
-      { cls: 'full', src: '보수적 기준(가동률 78% · 기준가 · 부대 매출 목표의 90%) · 운영비는 직영 실적 기준 가정 + 예비비 5% · 매출은 부가세 제외 · 판매 수수료 = OTA · 결제 · 기타 고정비 = 보험 · 소모품 · 시스템 · 대욕장 설비 수선(0.3억) · 부가세·감가상각·재산세 제외 · 사업비는 설계 확정 후 산정(미정)' }) });
+        { l: '매출<br>부가세 제외', v: 28.54, b: 0, t: '28.54' }, { l: '인건비<br>6명', v: 2.45, b: 26.09, t: '−2.45', c: 'neg' }, { l: '정비·린넨', v: 3.77, b: 22.32, t: '−3.77', c: 'neg' }, { l: '수도광열', v: 3.40, b: 18.92, t: '−3.40', c: 'neg' }, { l: '판매 수수료<br>10%', v: 2.85, b: 16.07, t: '−2.85', c: 'neg' }, { l: '기타 고정비<br>수선 포함', v: 3.10, b: 12.97, t: '−3.10', c: 'neg' }, { l: '카페 원가<br>30%', v: .49, b: 12.48, t: '−0.49', c: 'neg' }, { l: '예비비<br>5%', v: 1.43, b: 11.05, t: '−1.43', c: 'neg' },
+        { l: '영업이익', v: 11.05, b: 0, t: '11.05', c: 'sub' }, { l: '① 월 보장<br>× 12', v: 7.2, b: 0, t: '7.20', c: 'hot' }, { l: '초과 이익', v: 3.85, b: 7.2, t: '3.85', c: 'mute' }, { l: '② 소유주<br>30%', v: 1.15, b: 7.2, t: '1.15', c: 'hot' }, { l: '운영 70%', v: 2.70, b: 8.35, t: '2.70*', c: 'mute' }]) + '</div>' +
+      '<div class="colx" style="width:400px;gap:20px;padding-top:40px">' + stats([stat('38.7', '%', '영업이익률 · 예비비 차감 후'), stat('8.35', '억', '소유주 연 수입 ① + ②', 'hot'), stat('76', '%', '영업이익 중 소유주 몫')], 'col sm') + '</div>',
+      { cls: 'full', src: '보수적 기준(가동률 78% · 기준가 · 부대 매출 목표의 90%) · 운영비는 직영 실적 기준 가정 + 예비비 5% · 매출은 부가세 제외 · 판매 수수료 = OTA · 결제 · 기타 고정비 = 보험 · 소모품 · 시스템 · 대욕장 설비 수선(0.3억) · 부가세·감가상각·재산세 제외 · 카페 원가 = 카페 매출의 30% · 사업비는 설계 확정 후 산정(미정) · *합계 맞춤 반올림' }) });
 
   add({ id: 'owner', act: 'a5', menu: '소유주 연 수입', map: false, w: ROOMV(),
-    html: sheet('05 — 소유주 연 수입', '최저 7.2억은 근생 임대와 같고<br>보수적 기준 +18% · 상향 +26%', null,
-      '<div class="colx" style="flex:1.3;padding-top:20px">' + hbars([{ l: '<b>근생 임대</b>소유주 측 예상 월세 6,000만 원', v: 7.2, t: '7.2억', c: 'mute' }, { l: '<b>제안 · 하방</b>70% · 기준가 −10% · 부대 −20%', v: 7.29, t: '7.29억<small>+1%</small>' }, { l: '<b>제안 · 보수적 기준</b>가동률 78%', v: 8.50, t: '8.50억<small>+18%</small>', c: 'hot' }, { l: '<b>제안 · 상향</b>85% · 부대 100%', v: 9.07, t: '9.07억<small>+26%</small>' }], 9.07, 74) + '</div>' +
+    html: sheet('05 — 소유주 연 수입', '최저 7.2억은 근생 임대와 같고<br>보수적 기준 +16% · 상향 +24%', null,
+      '<div class="colx" style="flex:1.3;padding-top:20px">' + hbars([{ l: '<b>근생 임대</b>소유주 측 예상 월세 6,000만 원', v: 7.2, t: '7.2억', c: 'mute' }, { l: '<b>제안 · 하방</b>70% · 기준가 −10% · 부대 −20%', v: 7.2, t: '7.20억<small>보장</small>' }, { l: '<b>제안 · 보수적 기준</b>가동률 78%', v: 8.35, t: '8.35억<small>+16%</small>', c: 'hot' }, { l: '<b>제안 · 상향</b>85% · 부대 100%', v: 8.91, t: '8.91억<small>+24%</small>' }], 8.91, 74) + '</div>' +
       '<div class="colx" style="width:520px">' + kv([['공실', '근생은 층마다 공실 위험 · 제안은 보장액 고정'], ['지하 2개 층', '근생 임차인 찾기 어려움 · 대욕장으로 매출'], ['상층 6 · 7층', '작은 근생 층도 객실로 매출'], ['운영 지표', 'PMS 대시보드로 매일 확인']]) + '</div>',
       { cls: 'full', src: '연간 · 근생 임대는 보증금 운용 수익 제외' }) });
 
   add({ id: 'sens', act: 'a5', menu: '가동률 · 요금별 소유주 수입', map: false, w: ROOMV(),
-    html: sheet('05 — 가동률 · 요금별 소유주 수입', '가동률 약 59%면 영업이익으로 보장액 충당<br>그 아래로 내려가도 7.2억 원은 그대로', null,
-      '<div class="colx" style="flex:1.3"><table class="t sens" data-a><thead><tr><th>가동률 / 요금</th><th class="c">기준가 −10%</th><th class="c">기준가</th><th class="c">기준가 +10%</th></tr></thead><tbody>' + '<tr class="be"><td><b>약 59%</b></td><td class="c">7.20 <small>보장</small></td><td class="c" style="background:rgba(22,24,29,.06)">7.20 <small>영업이익 = 보장액</small></td><td class="c">7.68</td></tr>' +
-      [['60%', 7.20, 7.29, 7.78], ['65%', 7.20, 7.62, 8.16], ['70%', 7.39, 7.96, 8.54], ['75%', 7.68, 8.30, 8.91], ['78% · 보수적 기준', 7.86, 8.50, 9.14], ['85%', 8.28, 8.97, 9.67]].map(function (r, ri) {
-        return '<tr><td><b>' + r[0] + '</b></td>' + r.slice(1).map(function (v, j) { var a = (v - 7.2) / (9.67 - 7.2); return '<td class="c' + (ri === 4 && j === 1 ? ' me' : '') + '" style="background:rgba(201,69,44,' + (.06 + a * .32).toFixed(2) + ')">' + v.toFixed(2) + (ri === 0 && j === 0 ? ' <small>보장</small>' : '') + '</td>'; }).join('') + '</tr>';
+    html: sheet('05 — 가동률 · 요금별 소유주 수입', '가동률 약 61%면 영업이익으로 보장액 충당<br>그 아래로 내려가도 7.2억 원은 그대로', null,
+      '<div class="colx" style="flex:1.3"><table class="t sens" data-a><thead><tr><th>가동률 / 요금</th><th class="c">기준가 −10%</th><th class="c">기준가</th><th class="c">기준가 +10%</th></tr></thead><tbody>' + '<tr class="be"><td><b>손익분기 · 약 61%</b></td><td class="c">7.20 <small>보장</small></td><td class="c" style="background:rgba(22,24,29,.06)">7.20 <small>영업이익 = 보장액</small></td><td class="c">7.70</td></tr>' +
+      [['60%', 7.20, 7.20, 7.63], ['65%', 7.20, 7.48, 8.01], ['70%', 7.24, 7.81, 8.39], ['78% · 보수적 기준', 7.71, 8.35, 8.99], ['85%', 8.13, 8.83, 9.52]].map(function (r, ri) {
+        return '<tr><td><b>' + r[0] + '</b></td>' + r.slice(1).map(function (v, j) { var a = (v - 7.2) / (9.52 - 7.2); return '<td class="c' + (ri === 3 && j === 1 ? ' me' : '') + '" style="background:rgba(201,69,44,' + (.06 + a * .32).toFixed(2) + ')">' + v.toFixed(2) + (v === 7.2 ? ' <small>보장</small>' : '') + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></div>' +
-      '<div class="colx" style="width:470px;gap:18px">' + '<div class="card" data-a><p class="h4">표 안 최저 조합</p><div class="stat-n" style="font-size:56px">7.20<small>억</small></div><p class="muted" style="font-size:18px;margin:8px 0 0">가동률 약 67% 미만 · 기준가 −10% · 영업이익이 보장액에 못 미쳐도 7.2억 지급</p></div>' +
-      '<div class="card ink" data-a><p class="h4">보장액</p><div class="stat-n" style="font-size:56px">7.2<small>억</small></div><p class="muted" style="font-size:18px;margin:8px 0 0">성과와 관계없이 매년 지급 · 하방안(가동률 70% · 기준가 −10% · 부대 매출 목표 −20%)은 7.29억</p></div></div>',
-      { cls: 'full', src: '연간 · 억 원 · 대욕장·카페 매출은 보수적 기준(목표의 90%)으로 고정 · 예비비(매출의 5%) 차감 · 매출 부가세 제외 · 보장액 충당 가동률 약 59%는 기준가 기준 · 기준가 −10%면 약 67%' }) });
+      '<div class="colx" style="width:470px;gap:18px">' + '<div class="card" data-a><p class="h4">표 안 최저 조합</p><div class="stat-n" style="font-size:56px">7.20<small>억</small></div><p class="muted" style="font-size:18px;margin:8px 0 0">가동률 약 69% 미만 · 기준가 −10% · 영업이익이 보장액에 못 미쳐도 7.2억 지급</p></div>' +
+      '<div class="card ink" data-a><p class="h4">보장액</p><div class="stat-n" style="font-size:56px">7.2<small>억</small></div><p class="muted" style="font-size:18px;margin:8px 0 0">성과와 관계없이 매년 지급 · 하방안(가동률 70% · 기준가 −10% · 부대 매출 목표 −20%)도 7.2억</p></div></div>',
+      { cls: 'full', src: '연간 · 억 원 · 대욕장·카페 매출은 보수적 기준(목표의 90%)으로 고정 · 예비비(매출의 5%) 차감 · 매출 부가세 제외 · 카페 원가 30% 반영 · 보장액 충당 가동률 약 61%는 기준가 기준 · 기준가 −10%면 약 69%' }) });
 
   add({ id: 'ch6', act: 'a6', menu: '06 협업 구조', clear: [60, 200, 1100, 900],
     w: ROOMV({ r: 10.4, az: 218 }),
@@ -2009,19 +2009,19 @@
 
   add({ id: 'terms', act: 'a6', menu: '조건 가안', map: false, w: ROOMV({ r: 10.4, az: 218 }),
     html: sheet('06 — 조건 가안', '보장액은 오픈 첫 달부터 · 남은 이익은 30 : 70', null,
-      '<div class="colx" style="flex:1.2">' + kv([['운영 방식', '위탁운영 · 최소 보장(MG) + 성과 배분'], ['월 보장액', '6,000만 원 · 부가세 별도 · 오픈 첫 달부터'], ['초과 이익 배분', '소유주 30 : 운영 70'], ['배분 기준', '보장액 지급 후 영업이익'], ['전제', '숙박업 인허가 확정 · 불가 시 본 조건 효력 없음'], ['운영 수수료', '없음 · 보장액 미달 위험은 벤디트 부담'], ['정산', '보장액 매월 · 배분 분기'], ['기간', '10년 · 갱신 협의']], 'tight') +
-      '<p class="src" data-a style="font-size:18px;margin-top:20px"><b style="color:var(--ink)">함께 정할 항목</b> · 이행 담보 방식(보증보험 · 보증금) · 보장액 조정 주기 · 계약 종료 시 인수인계 절차 · 보장액 부족분 보전의 이월 여부 · 배분 대상 비용 범위 · 장기 수선 주기</p></div>' +
+      '<div class="colx" style="flex:1.2">' + kv([['운영 방식', '위탁운영 · 최소 보장(MG) + 성과 배분'], ['월 보장액', '6,000만 원 · 부가세 별도 · 오픈 첫 달부터'], ['초과 이익 배분', '소유주 30 : 운영 70'], ['배분 기준', '보장액 지급 후 영업이익'], ['전제', '숙박업 인허가 확정 · 불가 시 본 조건 효력 없음 · 대욕장 단독 운영 등 대안은 별도 협의'], ['운영 수수료', '없음 · 보장액 미달 위험은 벤디트 부담'], ['정산', '보장액 매월 · 배분 분기'], ['기간', '10년 · 갱신 협의']], 'tight') +
+      '<p class="src" data-a style="font-size:18px;margin-top:20px"><b style="color:var(--ink)">함께 정할 항목</b> · 이행 담보 방식(보증보험 · 보증금) · 보장액 조정 주기 · 계약 종료 시 인수인계 절차 · 보장액 부족분 보전의 이월 여부 · 배분 대상 비용 범위 · 장기수선 주기</p></div>' +
       '<div class="colx" style="width:520px"><p class="h4" data-a>월 매출 2.38억의 배분 순서 · 보수적 기준</p><div class="flow">' +
-      [['운영비 · 예비비 포함', 1.42, '', '#c9c5bc'], ['① 월 보장', .60, '매월 우선 지급', 'var(--brick)'], ['② 소유주 30%', .11, '분기 정산', '#e07a62'], ['운영 70%', .25, '', 'var(--ink)']].map(function (r) { return '<div class="fl" data-a><i style="background:' + r[3] + ';height:' + (r[1] / 2.38 * 430) + 'px"></i><span><b>' + r[1].toFixed(2) + '</b> ' + r[0] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span></div>'; }).join('') +
+      [['운영비 · 예비비 포함', 1.46, '', '#c9c5bc'], ['① 월 보장', .60, '매월 우선 지급', 'var(--brick)'], ['② 소유주 30%', .10, '분기 정산', '#e07a62'], ['운영 70%', .22, '', 'var(--ink)']].map(function (r) { return '<div class="fl" data-a><i style="background:' + r[3] + ';height:' + (r[1] / 2.38 * 430) + 'px"></i><span><b>' + r[1].toFixed(2) + '</b> ' + r[0] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span></div>'; }).join('') +
       '</div><p class="src" data-a>아래부터 차례로 지급 · 억 원</p></div>',
       { cls: 'full', src: '수치는 조건 협의 후 확정' }) });
 
   add({ id: 'dstage', act: 'a6', menu: '설계 반영 항목', map: false, w: ROOMV({ r: 10.4, az: 218 }),
     html: sheet('06 — 설계 반영 항목', '준공 후 바꾸기 어려운 항목을 설계에 미리 반영', null,
       '<table class="t" data-a style="font-size:20px"><thead><tr><th>#</th><th>항목</th><th>설계에 반영할 내용</th><th>이유</th></tr></thead><tbody>' +
-      [['01', '용도 · 인허가', '일반주거지역 관광숙박시설 기준 · 호스텔업 등록기준(공용 취사장 · 교류 공간) · 목욕장업 신고 · 주차 대수', '가장 먼저 · 가부 확인'], ['02', '대욕장', '지하 방수 · 배수 구배 · 탕 하중 · B2 기계실은 코어에서 직접 출입', '준공 후 변경 어려움'], ['03', '캡슐 층 · 1층', '도면 화장실 2곳 유지 · 4·5층 샤워 부스 배관 · 1층 손님 화장실 신설 · 환기 용량', '배관·덕트 위치'], ['04', '승강기 · 출입', '층별 카드키 · 승강기 1대 인승 · 속도 상향 검토 · 도면 B1→B2 내부 계단 폐쇄', '성별 층 분리'], ['05', '전기 · 가스 · 오수', '사우나 히터 · 급탕 가스 · 캡슐 전원 · 정화조 130인조(도면) 재산정', '수전 · 오수 용량'], ['06', '피난 · 소방', '코어 계단 + 선큰 계단 2방향 · 숙박 소방 기준', '지하 욕장 피난'], ['07', '선큰 · 테라스', '선큰 배수 · 시선 차단 · 공용 피난 · 6층 테라스 방수 · 출입', '두 욕장 채광 · 테라스 운영']]
+      [['01', '용도 · 인허가', '일반주거지역 관광숙박시설 기준 · 지구단위계획 허용 용도 · 호스텔업 등록기준(공용 취사장 · 교류 공간) · 목욕장업 · 주차', '가장 먼저 · 가부 확인'], ['02', '대욕장', '지하 방수 · 배수 구배 · 탕 하중 · B2 기계실은 코어에서 직접 출입', '준공 후 변경 어려움'], ['03', '객실 · 캡슐 층 · 1층', '6·7층 욕실 10곳 수직 배관 샤프트 · 4·5층 샤워 부스 · 1층 손님 화장실 신설 · 환기', '배관·덕트 위치'], ['04', '승강기 · 출입', '층별 카드키 · 승강기 1대 인승 · 속도 상향 검토 · 도면 B1→B2 내부 계단 폐쇄', '성별 층 분리'], ['05', '전기 · 가스 · 오수', '사우나·급탕 전력 · 가스 용량 · 캡슐 전원 회로 · 정화조 130인조(도면) 재산정', '수전 · 오수 용량'], ['06', '피난 · 소방', '코어 계단 + 선큰 계단 2방향 · 숙박 소방 기준', '지하 욕장 피난'], ['07', '선큰 · 테라스', '선큰 배수 · 시선 차단 · 공용 피난 · 6층 테라스 방수 · 출입', '두 욕장 채광 · 테라스 운영']]
         .map(function (r) { return '<tr><td class="muted">' + r[0] + '</td><td><b>' + r[1] + '</b></td><td>' + r[2] + '</td><td class="muted">' + r[3] + '</td></tr>'; }).join('') + '</tbody></table>',
-      { cls: 'full', bs: 'top:300px', src: '설계 단계에서 함께 반영하면 오픈 전 재공사가 없습니다 · 인허가 요건은 관할 구청 협의로 확정' }) });
+      { cls: 'full', bs: 'top:300px', src: '설계 단계에서 함께 반영하면 오픈 전 재공사를 줄일 수 있습니다 · 인허가 요건은 관할 구청 협의로 확정' }) });
 
   add({ id: 'schedule', act: 'a6', menu: '일정', map: false, w: ROOMV({ r: 10.4, az: 218 }),
     html: sheet('06 — 일정', '계획 합의 후 약 15개월에 오픈 · 심의 지연 시 최대 17개월', null,
@@ -2032,6 +2032,6 @@
     w: ROOMV({ r: 9.8, az: 226, el: 46, night: 1, glow: .6, shx: .3, shy: -.04 }),
     html: '<div class="veil dk"></div><div class="panel halo" style="width:920px">' + head('06 — 다음 단계', '도면 반영안을 함께 검토하고<br>숙박 인허가 가능 여부부터 확인') +
       '<div class="nx">' + [['01 · 즉시', '반영안 검토', '130실 배치 · 층별 구성 · 매출', '배치 확정'], ['02 · 1~2주', '숙박 가능 여부 확인', '관광숙박시설 기준 · 목욕장 · 주차', '구청 사전 협의 결과(가부)'], ['03 · 협의 후', '조건 협의', '보장액 · 배분 · 기간', '운영 계약안'], ['04 · 합의 즉시', '설계 반영', '플렛원 설계 PM 합류', '설계 변경 일정표']].map(function (s) { return '<div data-a><small>' + s[0] + '</small><b>' + s[1] + '</b><span>' + s[2] + '</span><em>→ ' + s[3] + '</em></div>'; }).join('') + '</div>' +
-      '<div class="nx-sum" data-a><span>제안 요지</span><b>월 6,000만 원 보장 + 초과 이익 30%</b><b class="big">연 8.50억 원<small style="display:block;font-size:17px;font-weight:500;opacity:.7;margin-top:6px">보수적 기준 · 상향 시 9.07억</small></b></div></div>' +
+      '<div class="nx-sum" data-a><span>제안 요지</span><b>월 6,000만 원 보장 + 초과 이익 30%</b><b class="big">연 8.35억 원<small style="display:block;font-size:17px;font-weight:500;opacity:.7;margin-top:6px">보수적 기준 · 상향 시 8.91억</small></b></div></div>' +
       '<div class="contact" data-a><div><small>VENDIT</small><span class="big">천명아 팀장</span></div><div><small>MAIL</small><span>tino@vendit.co.kr</span></div><div><small>PHONE</small><span>010-6803-5442</span></div><div><small>PARTNER</small><span>플렛원 · FLAT ONE</span></div></div>' });
 })();
